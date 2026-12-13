@@ -20,7 +20,7 @@ defmodule JidoStudio.DefinitionGraph do
       is_nil(flow) ->
         action_graph(key, route)
 
-      is_binary(nested) and nested != target and reaches?(flows, target, nested, MapSet.new()) ->
+      is_binary(nested) and nested != target and reaches?(flows, target, nested, %{}) ->
         Map.put(flow_graph(key <> ":" <> nested, flows[nested], nil, flows), :nested, nested)
 
       true ->
@@ -29,8 +29,8 @@ defmodule JidoStudio.DefinitionGraph do
   end
 
   defp reaches?(flows, current, nested, visited) do
-    if flows[current] && !MapSet.member?(visited, current) do
-      visited = MapSet.put(visited, current)
+    if flows[current] && !Map.has_key?(visited, current) do
+      visited = Map.put(visited, current, true)
 
       Enum.any?(flows[current]["components"], fn component ->
         target = component["handler"]["target"]
