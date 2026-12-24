@@ -10,6 +10,7 @@ defmodule JidoStudio.MixProject do
       app: :jido_studio,
       version: @version,
       elixir: "~> 1.18",
+      elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       name: "Jido Studio",
@@ -42,9 +43,13 @@ defmodule JidoStudio.MixProject do
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       {:git_ops, "~> 2.9", only: :dev, runtime: false},
+      {:lazy_html, "~> 0.1", only: :test},
       {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false}
     ]
   end
+
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_env), do: ["lib"]
 
   defp package do
     [

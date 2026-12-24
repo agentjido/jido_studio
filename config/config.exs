@@ -20,3 +20,5 @@ if config_env() == :dev do
       ci: [hidden?: true]
     ]
 end
+
+if config_env() == :test, do: import_config("test.exs")
