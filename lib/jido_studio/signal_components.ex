@@ -44,6 +44,7 @@ defmodule JidoStudio.SignalComponents do
   end
 
   attr :result, AsyncResult, required: true
+  attr :history_path, :string, required: true
 
   @spec turn_result(map()) :: Phoenix.LiveView.Rendered.t()
   def turn_result(assigns) do
@@ -60,6 +61,17 @@ defmodule JidoStudio.SignalComponents do
       <:failed :let={reason}>
         <.notice title="Turn result unavailable" tone={:warning}>
           <span role="status">{failure_message(reason)}</span>
+          <dl :if={match?({:turn_timeout, _ids}, reason)} class="studio-agent-facts">
+            <div>
+              <dt>Signal ID</dt><dd><code>{elem(reason, 1).signal_id}</code></dd>
+            </div>
+            <div>
+              <dt>Trace ID</dt><dd><code>{elem(reason, 1).trace_id}</code></dd>
+            </div>
+          </dl>
+          <:actions :if={match?({:turn_timeout, _ids}, reason)}>
+            <.link id="studio-agent-turn-history" href={@history_path}>Open turn history</.link>
+          </:actions>
         </.notice>
       </:failed>
 
@@ -144,8 +156,31 @@ defmodule JidoStudio.SignalComponents do
     |> :erlang.float_to_binary(decimals: 2)
   end
 
-  defp failure_message(:signal_unavailable),
-    do: "The instance cannot accept this signal right now."
+  defp failure_message({:turn_timeout, _ids}),
+    do:
+      "Jido did not answer in time, but the instance may still commit this turn. " <>
+        "Find the signal ID in turn history before you send it again. " <>
+        "Refresh to send signals again."
+
+  defp failure_message(reason) when reason in [:not_configured, :runtime_unavailable],
+    do: "Studio could not reach the configured Jido runtime. Try again when it is running."
+
+  defp failure_message(:not_found),
+    do: "This instance is no longer resident in this partition. Return to the agent list."
+
+  defp failure_message(:definition_changed),
+    do: "The instance now runs a different definition. Refresh before you send a signal."
+
+  defp failure_message(:route_unavailable),
+    do: "The instance no longer routes this signal. Refresh before you send a signal."
+
+  defp failure_message(:invalid_signal),
+    do: "Studio could not build this signal with its default payload."
+
+  defp failure_message(:not_ready), do: "The instance is still starting. Try again shortly."
+
+  defp failure_message(:timeout),
+    do: "The instance took too long to respond. Nothing was sent. Try again shortly."
 
   defp failure_message(:turn_rejected), do: "Jido rejected the signal before it accepted a turn."
 

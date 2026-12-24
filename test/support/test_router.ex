@@ -62,6 +62,12 @@ defmodule JidoStudio.TestRouter do
             signal: Counter.Increment,
             label: "Increment counter",
             reply_fields: [:count]
+          },
+          %{
+            agent: JidoStudio.Test.SlowAgent,
+            signal: JidoStudio.Test.SlowAgent.Run,
+            label: "Run slowly",
+            timeout: 100
           }
         ]
       )

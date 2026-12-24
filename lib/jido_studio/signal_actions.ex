@@ -4,7 +4,7 @@ defmodule JidoStudio.SignalActions do
   alias Jido.Agent.Route
   alias Jido.AgentServer
   alias Jido.Joi
-  alias JidoStudio.TurnTrace
+  alias JidoStudio.{AgentReads, TurnTrace}
 
   @compile {:no_warn_undefined, [Jido, AgentServer, Route, Joi]}
 
@@ -20,18 +20,43 @@ defmodule JidoStudio.SignalActions do
     end
   end
 
-  @spec dispatch(JidoStudio.Mount.runtime(), String.t(), map()) :: {:ok, map()} | {:error, atom()}
-  def dispatch(%{jido: jido, partition: partition}, id, action) do
-    with pid when is_pid(pid) <- Jido.whereis_agent(jido, id, partition: partition),
-         %{agent: %{module: module} = agent} when module == action.agent <-
-           AgentServer.snapshot(pid, 1_500),
-         {:ok, _route} <- Route.select(agent, action.type),
-         {:ok, signal} <- action.signal.new(%{}) do
-      TurnTrace.run(pid, signal, Map.get(action, :reply_fields, []))
-    else
-      _ -> {:error, :signal_unavailable}
+  @turn_timeout 5_000
+
+  @doc """
+  Sends a host signal action to a resident agent and traces its turn.
+
+  Lookup and snapshot failures use the same reasons as `JidoStudio.AgentReads`.
+  The action can set `:timeout` in milliseconds for the turn call.
+  """
+  @spec dispatch(JidoStudio.Mount.runtime(), String.t(), map()) ::
+          {:ok, map()} | {:error, atom() | {:turn_timeout, map()}}
+  def dispatch(runtime, id, action) do
+    with {:ok, pid} <- AgentReads.find_agent(runtime, id),
+         {:ok, %{agent: agent}} <- AgentReads.read_snapshot(pid),
+         :ok <- same_definition(agent, action),
+         :ok <- routed(agent, action.type),
+         {:ok, signal} <- build(action) do
+      timeout = Map.get(action, :timeout, @turn_timeout)
+      TurnTrace.run(pid, signal, Map.get(action, :reply_fields, []), timeout)
     end
   catch
-    :exit, _reason -> {:error, :signal_unavailable}
+    :exit, _reason -> {:error, :runtime_unavailable}
+  end
+
+  defp same_definition(%{module: module}, %{agent: module}), do: :ok
+  defp same_definition(_agent, _action), do: {:error, :definition_changed}
+
+  defp routed(agent, type) do
+    case Route.select(agent, type) do
+      {:ok, _route} -> :ok
+      _error -> {:error, :route_unavailable}
+    end
+  end
+
+  defp build(action) do
+    case action.signal.new(%{}) do
+      {:ok, signal} -> {:ok, signal}
+      _error -> {:error, :invalid_signal}
+    end
   end
 end

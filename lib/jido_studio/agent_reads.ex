@@ -49,8 +49,7 @@ defmodule JidoStudio.AgentReads do
           {:ok, map()} | {:error, atom()}
   def snapshot(runtime, id, actions) do
     with {:ok, pid} <- find_agent(runtime, id),
-         {:ok, %{__struct__: Snapshot} = snapshot} <-
-           read(fn -> AgentServer.snapshot(pid, @timeout) end) do
+         {:ok, snapshot} <- read_snapshot(pid) do
       agent = snapshot.agent
 
       {:ok,
@@ -68,7 +67,19 @@ defmodule JidoStudio.AgentReads do
     end
   end
 
-  defp find_agent(%{jido: jido, partition: partition} = runtime, id) do
+  @doc "Reads an agent's committed snapshot with the shared read timeout."
+  @spec read_snapshot(pid()) :: {:ok, Snapshot.t()} | {:error, atom()}
+  def read_snapshot(pid) do
+    case read(fn -> AgentServer.snapshot(pid, @timeout) end) do
+      {:ok, %{__struct__: Snapshot}} = ok -> ok
+      {:ok, _other} -> {:error, :read_failed}
+      error -> error
+    end
+  end
+
+  @doc "Finds a resident agent in the mounted runtime and partition."
+  @spec find_agent(JidoStudio.Mount.runtime(), String.t()) :: {:ok, pid()} | {:error, atom()}
+  def find_agent(%{jido: jido, partition: partition} = runtime, id) do
     with :ok <- available(runtime) do
       case Jido.whereis_agent(jido, id, partition: partition) do
         pid when is_pid(pid) -> {:ok, pid}

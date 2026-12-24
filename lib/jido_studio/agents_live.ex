@@ -53,7 +53,7 @@ defmodule JidoStudio.AgentsLive do
       case params["panel"] do
         "status" -> load(socket, :status)
         "snapshot" -> load(socket, :snapshot)
-        nil -> load_detail(socket)
+        nil -> socket |> clear_timed_out_turn() |> load_detail()
         _ -> socket
       end
 
@@ -73,6 +73,7 @@ defmodule JidoStudio.AgentsLive do
          } <-
            socket.assigns,
          false <- match?(%AsyncResult{loading: true}, turn),
+         false <- timed_out?(turn),
          %{type: ^type} = action <- Enum.find(snapshot.signal_buttons, &(&1.type == type)) do
       {:noreply,
        socket
@@ -121,6 +122,14 @@ defmodule JidoStudio.AgentsLive do
   end
 
   defp load_detail(socket), do: socket |> load(:status) |> load(:snapshot)
+
+  # After a timeout the turn may still commit, so signals wait for a Refresh.
+  defp timed_out?(%AsyncResult{failed: {:turn_timeout, _ids}}), do: true
+  defp timed_out?(_turn), do: false
+
+  defp clear_timed_out_turn(socket) do
+    if timed_out?(socket.assigns.signal_turn), do: assign(socket, :signal_turn, nil), else: socket
+  end
 
   defp load(socket, panel) do
     runtime = socket.assigns.studio_runtime
@@ -288,9 +297,13 @@ defmodule JidoStudio.AgentsLive do
       <SignalComponents.controls
         :if={@snapshot.ok? && @snapshot.result.signal_buttons != []}
         buttons={@snapshot.result.signal_buttons}
-        busy={@signal_turn && @signal_turn.loading}
+        busy={@signal_turn && (@signal_turn.loading || timed_out?(@signal_turn))}
       />
-      <SignalComponents.turn_result :if={@signal_turn} result={@signal_turn} />
+      <SignalComponents.turn_result
+        :if={@signal_turn}
+        result={@signal_turn}
+        history_path={Mount.turns_path(@studio_path, @instance_id, @studio_scope)}
+      />
     </div>
     """
   end

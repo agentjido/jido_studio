@@ -145,6 +145,66 @@ defmodule JidoStudio.AgentsLiveTest do
     refute has_element?(view, "#studio-agent-snapshot h3")
   end
 
+  test "explains a read timeout in each panel", %{conn: conn} do
+    pid = start_agent!(review_definition(), "busy", "review")
+    :ok = :sys.suspend(pid)
+    on_exit(fn -> Process.alive?(pid) && :sys.resume(pid) end)
+
+    assert {:ok, view, _html} = live(conn, @list_path <> "/busy")
+    render_async(view, 3_000)
+    assert has_element?(view, "#studio-agent-status", "The instance took too long to respond.")
+    assert has_element?(view, "#studio-agent-snapshot", "The instance took too long to respond.")
+  end
+
+  test "keeps the IDs of a timed-out signal and waits for Refresh before another send", %{
+    conn: conn
+  } do
+    pid = start_agent!(JidoStudio.Test.SlowAgent, "slow", "review")
+    conn = init_test_session(conn, studio_test_access: "allowed")
+    test = self()
+    handler = {__MODULE__, make_ref()}
+    settled = [:jido, :agent_server, :turn, :settled]
+
+    :telemetry.attach(
+      handler,
+      settled,
+      fn _e, _m, meta, _c -> send(test, {:settled, meta}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    assert {:ok, view, _html} = live(conn, @list_path <> "/slow")
+    render_async(view)
+    render_click(view, "send_signal", %{"type" => "test.slow.run"})
+    render_async(view, 2_000)
+
+    assert has_element?(view, ".studio-notice", "may still commit this turn")
+    notice = facts(view, ".studio-notice")
+    assert has_element?(view, "#studio-agent-turn-history[href='#{@list_path}/slow/turns']")
+    assert has_element?(view, "#studio-agent-signal-actions button[disabled]", "Run slowly")
+
+    render_click(view, "send_signal", %{"type" => "test.slow.run"})
+    assert has_element?(view, ".studio-notice", "may still commit this turn")
+
+    # The first turn still commits once, under the signal ID Studio showed.
+    assert_receive {:settled, %{signal_id: signal_id}}, 2_000
+    assert signal_id == notice["Signal ID"]
+    refute_receive {:settled, _meta}, 500
+    assert %{agent: %{state: %{count: 1}}} = Jido.AgentServer.snapshot(pid)
+
+    assert {:ok, [turn]} =
+             JidoStudio.AgentReads.turns(%{jido: @runtime, partition: "review"}, "slow")
+
+    assert turn.signal_id == notice["Signal ID"]
+    assert turn.trace_id == notice["Trace ID"]
+
+    view |> element("#studio-refresh-instance") |> render_click()
+    render_async(view)
+    refute has_element?(view, ".studio-notice")
+    refute has_element?(view, "#studio-agent-signal-actions button[disabled]")
+  end
+
   describe "signals" do
     setup %{conn: conn} do
       pid = start_agent!(Counter, "counter", "review")
@@ -185,7 +245,7 @@ defmodule JidoStudio.AgentsLiveTest do
       assert :ok = Jido.stop_agent(@runtime, pid)
       render_click(view, "send_signal", %{"type" => "test.counter.increment"})
       render_async(view, 2_000)
-      assert has_element?(view, ".studio-notice", "cannot accept this signal right now")
+      assert has_element?(view, ".studio-notice", "Return to the agent list")
       assert has_element?(view, "#studio-agent-snapshot", "no longer resident in this partition")
       refute has_element?(view, "#studio-agent-signal-actions")
     end
