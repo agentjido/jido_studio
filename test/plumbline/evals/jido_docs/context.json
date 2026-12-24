@@ -1,0 +1,10 @@
+[
+  "README.md",
+  "usage-rules.md",
+  "lib/jido_studio/router.ex",
+  "lib/jido_studio/access.ex",
+  "lib/jido_studio/mount.ex",
+  "lib/jido_studio/definition_snapshot.ex",
+  "test/jido_studio/mount_test.exs",
+  "test/plumbline/api_test.exs"
+]

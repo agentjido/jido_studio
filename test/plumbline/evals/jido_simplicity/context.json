@@ -1,0 +1,10 @@
+[
+  "README.md",
+  "lib/jido_studio/router.ex",
+  "lib/jido_studio/mount.ex",
+  "lib/jido_studio/agent_reads.ex",
+  "lib/jido_studio/signal_actions.ex",
+  "lib/jido_studio/turn_trace.ex",
+  "lib/jido_studio/turn_history.ex",
+  "test/jido_studio/agents_live_test.exs"
+]
