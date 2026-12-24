@@ -1,0 +1,10 @@
+[
+  "lib/jido_studio/agent_reads.ex",
+  "lib/jido_studio/agents_live.ex",
+  "lib/jido_studio/turns_live.ex",
+  "lib/jido_studio/home_live.ex",
+  "lib/jido_studio/signal_actions.ex",
+  "lib/jido_studio/turn_trace.ex",
+  "test/jido_studio/agents_live_test.exs",
+  "test/jido_studio/turns_live_test.exs"
+]
