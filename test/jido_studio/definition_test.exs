@@ -16,7 +16,10 @@ defmodule JidoStudio.DefinitionTest do
     setup do
       visual_map = %{
         root: ReviewAgent,
-        agents: %{ReviewAgent => Jido.Agent.definition(ReviewAgent)},
+        agents: %{
+          ReviewAgent => Jido.Agent.definition(ReviewAgent),
+          Counter => Jido.Agent.definition(Counter)
+        },
         flows: %{ReviewFlow => ReviewFlow.flow()}
       }
 
@@ -46,6 +49,23 @@ defmodule JidoStudio.DefinitionTest do
                "reply" => %{"signal" => "test.review.done", "from" => "output"}
              }
 
+      assert [member] = snapshot["topology"]["members"]
+
+      assert %{"name" => "counters", "definition" => "JidoStudio.Test.Counter", "count" => 2} =
+               member
+
+      assert [%{"signal" => "test.counter.increment", "reply" => %{"from" => "output"}}] =
+               member["routes"]
+
+      assert snapshot["topology"]["connections"] == [
+               %{
+                 "signal" => "test.counter.increment",
+                 "from" => %{"kind" => "agent", "name" => "root"},
+                 "to" => %{"kind" => "agent", "name" => "counters"},
+                 "delivery" => "broadcast"
+               }
+             ]
+
       flow = snapshot["flows"]["JidoStudio.Test.ReviewFlow"]
       components = Map.new(flow["components"], &{&1["name"], &1})
 
@@ -59,8 +79,6 @@ defmodule JidoStudio.DefinitionTest do
 
       assert %{"value" => "load.result.count", "reference" => %{"component" => "load"}} =
                hd(components["checks"]["options"])["inputs"] |> hd()
-
-      refute inspect(snapshot) =~ "#Function"
     end
 
     test "builds a flow graph whose edges follow declared dependencies", %{snapshot: snapshot} do
@@ -78,6 +96,15 @@ defmodule JidoStudio.DefinitionTest do
       assert Enum.any?(entry_targets, &String.contains?(&1, "load"))
       refute Enum.any?(entry_targets, &String.contains?(&1, "checks"))
       assert Enum.all?(dependency_sources, &String.contains?(&1, "load"))
+    end
+
+    test "omits function values instead of exposing their definitions" do
+      definition = Map.put(Jido.Agent.definition(Counter), :initial_state, %{transform: & &1})
+      visual_map = %{root: Counter, agents: %{Counter => definition}, flows: %{}}
+
+      assert DefinitionSnapshot.from_visual_map(visual_map)["initial_state"] == [
+               %{"name" => "transform", "value" => "Function"}
+             ]
     end
 
     test "builds an action graph for a route without a flow" do

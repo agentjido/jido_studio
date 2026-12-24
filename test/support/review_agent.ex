@@ -10,6 +10,14 @@ defmodule JidoStudio.Test.ReviewAgent do
     initial_state(%{count: 0})
   end
 
+  topology do
+    agent(:counters, JidoStudio.Test.Counter, count: 2)
+
+    connections do
+      connect("test.counter.increment", from: :root, to: :counters, delivery: :broadcast)
+    end
+  end
+
   routes do
     signal_source("/jido-studio-test/review")
 

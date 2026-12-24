@@ -168,13 +168,13 @@ defmodule JidoStudio.AgentsLiveTest do
       render_async(view, 2_000)
       assert has_element?(view, "#studio-agent-turn dd", "Committed")
       assert has_element?(view, "#studio-agent-turn dd", "test.counter.updated")
-      assert has_element?(view, "#studio-agent-turn dt", "Count")
-      assert has_element?(view, "#studio-agent-turn dd", "1")
+      assert facts(view, "#studio-agent-turn")["Count"] == "1"
+      assert facts(view, "#studio-agent-turn")["Agent revision"] == "1"
       assert has_element?(view, "#studio-agent-trace li", "Turn started")
       assert has_element?(view, "#studio-agent-trace li", "Action finished")
       assert has_element?(view, "#studio-agent-trace li", "State committed")
       assert has_element?(view, "#studio-agent-trace li", "Turn settled")
-      assert has_element?(view, "#studio-agent-snapshot dd", "1")
+      assert facts(view, "#studio-agent-snapshot")["Agent revision"] == "1"
       assert %{agent: %{state: %{count: 1}}, agent_revision: 1} = Jido.AgentServer.snapshot(pid)
     end
 
@@ -186,8 +186,11 @@ defmodule JidoStudio.AgentsLiveTest do
       render_click(view, "send_signal", %{"type" => "test.counter.increment"})
       render_async(view, 2_000)
       assert has_element?(view, ".studio-notice", "cannot accept this signal right now")
+      assert has_element?(view, "#studio-agent-snapshot", "no longer resident in this partition")
+      refute has_element?(view, "#studio-agent-signal-actions")
     end
 
+    @tag requirement: "read-only access cannot send signals"
     test "a read-only mount cannot send the same signal", %{conn: conn, pid: pid} do
       assert {:ok, view, _html} = live(conn, @list_path <> "/counter")
       render_async(view)
@@ -196,5 +199,15 @@ defmodule JidoStudio.AgentsLiveTest do
       refute has_element?(view, "#studio-agent-turn")
       assert %{agent: %{state: %{count: 0}}} = Jido.AgentServer.snapshot(pid)
     end
+  end
+
+  defp facts(view, selector) do
+    document = view |> element(selector) |> render() |> LazyHTML.from_fragment()
+    terms = document |> LazyHTML.query("dt") |> Enum.map(&LazyHTML.text/1)
+
+    values =
+      document |> LazyHTML.query("dd") |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+
+    terms |> Enum.map(&String.trim/1) |> Enum.zip(values) |> Map.new()
   end
 end

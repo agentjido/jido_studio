@@ -17,7 +17,7 @@ defmodule JidoStudio.TurnTrace do
     @settled
   ]
 
-  @spec run(pid(), struct(), [atom()]) :: {:ok, map()} | {:error, term()}
+  @spec run(pid(), struct(), [atom()]) :: {:ok, map()} | {:error, atom()}
   def run(pid, signal, reply_fields) do
     caller = self()
     ref = make_ref()

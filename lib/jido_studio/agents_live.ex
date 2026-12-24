@@ -97,6 +97,17 @@ defmodule JidoStudio.AgentsLive do
     {:noreply, socket |> assign(:signal_turn, AsyncResult.ok(turn)) |> load_detail()}
   end
 
+  # A failed signal can mean the instance stopped, so refresh the panels too.
+  def handle_async(:signal_turn, result, %{assigns: %{signal_turn: turn}} = socket) do
+    reason =
+      case result do
+        {:ok, {:error, reason}} -> reason
+        {:exit, _reason} -> :turn_unavailable
+      end
+
+    {:noreply, socket |> assign(:signal_turn, AsyncResult.failed(turn, reason)) |> load_detail()}
+  end
+
   def handle_async(panel, {:ok, {:ok, result}}, socket) do
     {:noreply, assign(socket, panel, AsyncResult.ok(result))}
   end

@@ -174,6 +174,7 @@ defmodule JidoStudio.DefinitionSnapshot do
     "{" <> entries <> "}"
   end
 
+  defp display(value) when is_function(value), do: "Function"
   defp display(value), do: inspect(value, limit: 12, printable_limit: 200)
 
   defp reference(%{source: source, path: path} = ref) do

@@ -4,6 +4,8 @@ defmodule JidoStudio.Access do
 
   Set the access level in a host LiveView `on_mount` hook. Studio redirects
   forbidden users before it mounts a page. The default level is `:read_only`.
+  The redirect path in `{:forbidden, path}` must be a local path that starts
+  with `/`.
   Studio handlers that change runtime or stored data must check `:action`
   permission on the server before performing the change.
   """

@@ -21,6 +21,21 @@ defmodule JidoStudio.Mount do
     raise ArgumentError, "Studio expects a Jido runtime name and an optional nonempty partition"
   end
 
+  @spec nonce_key(term()) :: atom() | %{optional(:style | :script) => atom()}
+  def nonce_key(key) when is_atom(key) and key not in [true, false], do: key
+
+  def nonce_key(%{} = keys) when map_size(keys) > 0 do
+    if Enum.all?(keys, fn {kind, key} -> kind in [:style, :script] and is_atom(key) end),
+      do: keys,
+      else: invalid_nonce_key!()
+  end
+
+  def nonce_key(_key), do: invalid_nonce_key!()
+
+  defp invalid_nonce_key!,
+    do:
+      raise(ArgumentError, "Studio expects :csp_nonce_assign_key to be an atom or a map of atoms")
+
   @spec session(Plug.Conn.t(), String.t(), atom() | map() | nil, boolean(), runtime()) :: map()
   def session(conn, mount_path, nonce_key, showcase?, runtime) do
     router = Phoenix.Controller.router_module(conn)

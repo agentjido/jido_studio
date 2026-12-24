@@ -21,7 +21,8 @@ end
 - Pass `:jido` the registered name of a Jido runtime that the host starts under
   its own supervisor. Without it, Studio shows mount instructions instead of
   agents.
-- Pass `:partition` to read one Jido partition. Omit it for the unpartitioned
+- Pass `:partition` a nonempty string, such as `"operations"`, to read one
+  Jido partition. Omit it for the unpartitioned
   scope. Studio never lets a query parameter change the runtime or partition.
 - Give each mount in one router a distinct `:live_session_name`.
 - Set `showcase: true` only where reviewers should see the component page.

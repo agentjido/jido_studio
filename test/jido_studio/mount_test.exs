@@ -24,6 +24,10 @@ defmodule JidoStudio.MountTest do
 
     assert {:ok, view, _html} = live(conn, "/operations/runtime/agents")
     assert has_element?(view, "#studio-scope", "Partition · review")
+
+    assert {:ok, view, _html} = live(conn, "/agents/missing")
+    assert render_async(view) =~ "Studio could not reach the configured Jido runtime."
+    refute has_element?(view, "#studio-definition-link")
   end
 
   test "preserves scoped mount paths, safe query keys, and the active example across patches",
@@ -84,6 +88,7 @@ defmodule JidoStudio.MountTest do
     assert has_element?(view, ".studio-table [scope=row]", "Report Agent")
   end
 
+  @tag requirement: "forbidden users are redirected before Studio renders"
   test "redirects forbidden hosts on both initial requests and the connected mount", %{conn: conn} do
     forbidden = init_test_session(conn, studio_test_access: "forbidden")
 
@@ -93,5 +98,23 @@ defmodule JidoStudio.MountTest do
     response = get(disconnected, "/operations/inspect/components")
     assert html_response(response, 200) =~ "Design components"
     assert {:error, {:redirect, %{to: "/login"}}} = live(response)
+  end
+
+  test "rejects invalid router options when the router compiles" do
+    for {options, message} <- [
+          {~s(csp_nonce_assign_key: "csp_nonce"), ~r/csp_nonce_assign_key/},
+          {~s(csp_nonce_assign_key: %{style: "nonce"}), ~r/csp_nonce_assign_key/},
+          {~s(jido: MyApp.Jido, partition: :operations), ~r/nonempty partition/}
+        ] do
+      router = """
+      defmodule JidoStudio.MountTest.InvalidRouter#{System.unique_integer([:positive])} do
+        use Phoenix.Router
+        import JidoStudio.Router
+        jido_studio "/studio", #{options}
+      end
+      """
+
+      assert_raise ArgumentError, message, fn -> Code.compile_string(router) end
+    end
   end
 end

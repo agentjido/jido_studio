@@ -213,5 +213,8 @@ defmodule JidoStudio.TurnsLive do
   defp failure_message({:error, :not_found}),
     do: "This instance is no longer resident in this partition."
 
+  defp failure_message({:error, :timeout}),
+    do: "Studio's turn history took too long to respond. Refresh to try again."
+
   defp failure_message(_reason), do: "Studio could not load the recent turns."
 end

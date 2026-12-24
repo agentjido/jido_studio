@@ -6,8 +6,14 @@ component showcase.
 
 ## Mount Studio
 
-Add Studio as a dependency, then import its router macro in your Phoenix
-router.
+The v3 rebuild is not on Hex yet. Add this branch as a Git dependency in the
+host's `mix.exs`:
+
+```elixir
+{:jido_studio, github: "agentjido/jido_studio", branch: "release/v3"}
+```
+
+Then import its router macro in your Phoenix router.
 
 ```elixir
 import JidoStudio.Router
@@ -20,6 +26,12 @@ end
 
 The host supplies the root layout, LiveView client, and endpoint socket.
 Use the same socket path in the endpoint and the host's `LiveSocket` client.
+A standard Phoenix LiveView app already has both, for example:
+
+```elixir
+socket "/live", Phoenix.LiveView.Socket,
+  websocket: [connect_info: [session: @session_options]]
+```
 Studio includes its own scoped styles and shell controls.
 
 ### Connect a Jido runtime
@@ -31,9 +43,9 @@ supervisor. Pass the runtime's registered name to the Studio mount:
 jido_studio "/studio", jido: MyApp.Jido
 ```
 
-Set `partition: "operations"` to view a named Jido partition. By default, the
-mount lists unpartitioned instances. The host selects the runtime and partition
-in the router.
+Set `partition: "operations"` to view a named Jido partition. The name must
+be a nonempty string. By default, the mount lists unpartitioned instances. The
+host selects the runtime and partition in the router.
 
 The Agents page lists resident instances. Open an instance to read its runtime
 status and committed snapshot summary. The two panels load and retry
@@ -58,7 +70,8 @@ jido_studio "/studio",
 
 In the policy hook, use `JidoStudio.Access.put(socket, level)` and return
 `{:cont, socket}` with the updated socket. Choose `:read_only`, `:all`, or
-`{:forbidden, "/local/path"}` from the authenticated user's role. Studio
+`{:forbidden, "/local/path"}` from the authenticated user's role. The
+forbidden path must start with `/`. Studio
 defaults to read-only and redirects forbidden users before rendering a
 page. Studio handlers must check `JidoStudio.Access.allowed?(socket, :action)`
 before they change runtime or stored data.
@@ -74,11 +87,23 @@ jido_studio "/studio", csp_nonce_assign_key: :csp_nonce
 
 Use `%{style: :style_nonce, script: :script_nonce}` if the host uses separate
 assigns. The options apply to Studio's assets. The host manages its own
-asset policy and socket.
+asset policy and socket. If the assign is missing or empty, Studio renders its
+assets without a nonce and a strict policy blocks them.
 
 You can mount Studio under a Phoenix path scope. Its navigation keeps the
-mount prefix and carries the `runtime` and `node` query values. Use a unique
+mount prefix and carries the `runtime` and `node` query values. These values
+only label the sidebar scope on pages without a connected runtime. They never
+select a runtime or partition; only the router options do. Use a unique
 `:live_session_name` if the same router mounts Studio more than once.
+
+## Render an agent definition
+
+Studio can show a read-only view of a compiled agent definition without
+starting the agent. Convert a trusted visual map with
+`JidoStudio.DefinitionSnapshot.from_visual_map/2`, render it with
+`JidoStudio.DefinitionComponents.definition/1`, and build the canvas graph
+for a selected route with `JidoStudio.DefinitionGraph.build/4`. The
+playground's Goliath definition page shows a complete example.
 
 ## Run the playground
 
