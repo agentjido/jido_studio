@@ -12,7 +12,7 @@ operator features, host options, and support behavior found at v2 commit
 groups and the gaps in the v2 implementation. The
 [visual reference](../archive/jido-studio-v2/README.md) shows the screens.
 
-A checked item has matching evidence on `release/v3`. An open item is a
+A checked item has matching evidence on `main`. An open item is a
 candidate. Select only the items approved for the current change. For each
 restored item, record the v3 source, the supported user outcome, and a
 playground check. Keep item IDs stable. Use the

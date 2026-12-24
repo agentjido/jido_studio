@@ -1,16 +1,16 @@
 # Jido Studio
 
-Jido Studio is an embeddable Phoenix LiveView dashboard. The `release/v3`
-branch provides an Overview page, a read-only Agents view, and an optional
-component showcase.
+Jido Studio is an embeddable Phoenix LiveView dashboard for Jido v3. It
+provides an Overview page, a read-only Agents view, and an optional component
+showcase. The Jido v2 version is kept on the `v2.x` branch.
 
 ## Mount Studio
 
-The v3 rebuild is not on Hex yet. Add this branch as a Git dependency in the
-host's `mix.exs`:
+The v3 rebuild is not on Hex yet. Add the `main` branch as a Git dependency
+in the host's `mix.exs`:
 
 ```elixir
-{:jido_studio, github: "agentjido/jido_studio", branch: "release/v3"}
+{:jido_studio, github: "agentjido/jido_studio", branch: "main"}
 ```
 
 Then import its router macro in your Phoenix router.
