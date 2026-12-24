@@ -7,6 +7,7 @@ defmodule JidoStudio.DefinitionOverviewComponents do
   attr :signal_path, :any, required: true
   attr :selected, :string, required: true
 
+  @spec topology(map()) :: Phoenix.LiveView.Rendered.t()
   def topology(assigns) do
     topology = assigns.definition["topology"]
     members = topology["members"]
@@ -101,6 +102,7 @@ defmodule JidoStudio.DefinitionOverviewComponents do
   attr :definition, :map, required: true
   attr :signal_path, :any, required: true
 
+  @spec resources(map()) :: Phoenix.LiveView.Rendered.t()
   def resources(assigns) do
     ~H"""
     <section id="studio-definition-resources" aria-labelledby="studio-definition-resources-title">

@@ -7,8 +7,10 @@ defmodule JidoStudio.TurnHistory do
   @page_limit 50
   @fields [:signal_id, :signal_type, :status, :stage, :committed?, :trace_id, :span_id]
 
+  @spec start_link(term()) :: GenServer.on_start()
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
+  @spec list(pid(), timeout()) :: [map()]
   def list(worker, timeout), do: GenServer.call(__MODULE__, {:list, worker}, timeout)
 
   @impl true
@@ -22,6 +24,7 @@ defmodule JidoStudio.TurnHistory do
   @impl true
   def terminate(_reason, _state), do: :telemetry.detach(__MODULE__)
 
+  @spec record([atom()], map(), map(), pid()) :: :ok
   def record(@settled, _measurements, %{turn_id: id} = metadata, receiver) when is_binary(id) do
     turn =
       metadata

@@ -18,6 +18,7 @@ defmodule JidoStudio.Layouts do
                   File.read!(Path.join(__DIR__, "definition_canvas.js"))
 
   @doc false
+  @spec studio(map()) :: Phoenix.LiveView.Rendered.t()
   def studio(assigns) do
     assigns =
       assign(assigns,

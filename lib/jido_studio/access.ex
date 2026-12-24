@@ -29,5 +29,6 @@ defmodule JidoStudio.Access do
   def allowed?(%Socket{} = socket, :action), do: level(socket) == :all
 
   @doc false
+  @spec level(Socket.t()) :: level()
   def level(%Socket{assigns: assigns}), do: Map.get(assigns, :jido_studio_access, :read_only)
 end

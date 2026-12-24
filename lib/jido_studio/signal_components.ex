@@ -9,6 +9,7 @@ defmodule JidoStudio.SignalComponents do
   attr :buttons, :list, required: true
   attr :busy, :boolean, default: false
 
+  @spec controls(map()) :: Phoenix.LiveView.Rendered.t()
   def controls(assigns) do
     ~H"""
     <.card id="studio-agent-signal-actions">
@@ -44,6 +45,7 @@ defmodule JidoStudio.SignalComponents do
 
   attr :result, AsyncResult, required: true
 
+  @spec turn_result(map()) :: Phoenix.LiveView.Rendered.t()
   def turn_result(assigns) do
     ~H"""
     <.async_result :let={turn} assign={@result}>

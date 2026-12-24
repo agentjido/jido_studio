@@ -9,6 +9,7 @@ defmodule JidoStudio.DefinitionCanvas do
   attr :selection, :any, required: true
   attr :canvas_path, :any, required: true
 
+  @spec canvas(map()) :: Phoenix.LiveView.Rendered.t()
   def canvas(assigns) do
     nodes = Map.new(assigns.graph.nodes, &{&1.id, &1})
 

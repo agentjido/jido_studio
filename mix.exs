@@ -44,12 +44,18 @@ defmodule JidoStudio.MixProject do
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       {:git_ops, "~> 2.9", only: :dev, runtime: false},
       {:lazy_html, "~> 0.1", only: :test},
-      {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false}
+      {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:plumbline, "1.0.0-rc.1", only: plumbline_envs(), runtime: false}
     ]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_env), do: ["lib"]
+
+  # Plumbline requires Elixir 1.20. Keep the dependency in the lock on older versions.
+  defp plumbline_envs do
+    if Version.match?(System.version(), "~> 1.20"), do: [:dev, :test], else: []
+  end
 
   defp package do
     [
@@ -57,6 +63,7 @@ defmodule JidoStudio.MixProject do
         "lib",
         "mix.exs",
         "README.md",
+        "usage-rules.md",
         "CHANGELOG.md",
         "LICENSE"
       ],
@@ -78,7 +85,16 @@ defmodule JidoStudio.MixProject do
       extras: [
         {"README.md", title: "Home"},
         {"CHANGELOG.md", title: "Changelog"},
+        {"usage-rules.md", title: "Usage Rules"},
         {"LICENSE", title: "License"}
+      ],
+      groups_for_modules: [
+        Mounting: [JidoStudio, JidoStudio.Router, JidoStudio.Access],
+        Definitions: [
+          JidoStudio.DefinitionComponents,
+          JidoStudio.DefinitionGraph,
+          JidoStudio.DefinitionSnapshot
+        ]
       ]
     ]
   end

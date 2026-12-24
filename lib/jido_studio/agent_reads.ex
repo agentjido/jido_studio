@@ -9,6 +9,7 @@ defmodule JidoStudio.AgentReads do
   @compile {:no_warn_undefined, [Jido, AgentServer]}
   @timeout 1_500
 
+  @spec list(JidoStudio.Mount.runtime()) :: {:ok, [String.t()]} | {:error, atom()}
   def list(%{jido: jido, partition: partition} = runtime) do
     with :ok <- available(runtime) do
       case Jido.list_agents(jido, partition: partition) do
@@ -18,6 +19,7 @@ defmodule JidoStudio.AgentReads do
     end
   end
 
+  @spec status(JidoStudio.Mount.runtime(), String.t()) :: {:ok, map()} | {:error, atom()}
   def status(runtime, id) do
     with {:ok, pid} <- find_agent(runtime, id),
          {:ok, %{__struct__: Status} = status} <-
@@ -36,12 +38,15 @@ defmodule JidoStudio.AgentReads do
     end
   end
 
+  @spec turns(JidoStudio.Mount.runtime(), String.t()) :: {:ok, [map()]} | {:error, atom()}
   def turns(runtime, id) do
     with {:ok, pid} <- find_agent(runtime, id) do
       read(fn -> TurnHistory.list(pid, @timeout) end)
     end
   end
 
+  @spec snapshot(JidoStudio.Mount.runtime(), String.t(), [map()]) ::
+          {:ok, map()} | {:error, atom()}
   def snapshot(runtime, id, actions) do
     with {:ok, pid} <- find_agent(runtime, id),
          {:ok, %{__struct__: Snapshot} = snapshot} <-

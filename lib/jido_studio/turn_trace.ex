@@ -17,6 +17,7 @@ defmodule JidoStudio.TurnTrace do
     @settled
   ]
 
+  @spec run(pid(), struct(), [atom()]) :: {:ok, map()} | {:error, term()}
   def run(pid, signal, reply_fields) do
     caller = self()
     ref = make_ref()
@@ -71,6 +72,7 @@ defmodule JidoStudio.TurnTrace do
     end
   end
 
+  @spec record([atom()], map(), map(), {pid(), reference(), String.t()}) :: :ok
   def record(
         name,
         measurements,

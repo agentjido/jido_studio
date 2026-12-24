@@ -7,6 +7,7 @@ defmodule JidoStudio.Components do
   attr :rest, :global
   slot :actions
 
+  @spec page_header(map()) :: Phoenix.LiveView.Rendered.t()
   def page_header(assigns) do
     ~H"""
     <header class="studio-page-header" {@rest}>
@@ -25,6 +26,7 @@ defmodule JidoStudio.Components do
   attr :rest, :global, include: ~w(disabled autofocus)
   slot :inner_block, required: true
 
+  @spec button(map()) :: Phoenix.LiveView.Rendered.t()
   def button(assigns) do
     ~H"""
     <button
@@ -43,6 +45,7 @@ defmodule JidoStudio.Components do
   attr :options, :list, default: []
   attr :rest, :global, include: ~w(autocomplete maxlength placeholder)
 
+  @spec field(map()) :: Phoenix.LiveView.Rendered.t()
   def field(assigns) do
     ~H"""
     <div class="studio-field">
@@ -66,6 +69,7 @@ defmodule JidoStudio.Components do
   attr :rest, :global
   slot :inner_block, required: true
 
+  @spec card(map()) :: Phoenix.LiveView.Rendered.t()
   def card(assigns) do
     ~H"""
     <div class={["studio-card", @class]} {@rest}>{render_slot(@inner_block)}</div>
@@ -77,6 +81,7 @@ defmodule JidoStudio.Components do
   attr :change, :string, default: nil
   attr :tone, :atom, default: :neutral, values: [:neutral, :success, :warning, :error, :info]
 
+  @spec stat_card(map()) :: Phoenix.LiveView.Rendered.t()
   def stat_card(assigns) do
     ~H"""
     <.card class="studio-stat">
@@ -90,6 +95,7 @@ defmodule JidoStudio.Components do
   attr :variant, :atom, default: :neutral, values: [:neutral, :success, :warning, :error, :info]
   slot :inner_block, required: true
 
+  @spec badge(map()) :: Phoenix.LiveView.Rendered.t()
   def badge(assigns) do
     ~H"""
     <span class={["studio-badge", "studio-tone-#{@variant}"]}>{render_slot(@inner_block)}</span>
@@ -98,6 +104,7 @@ defmodule JidoStudio.Components do
 
   attr :status, :atom, required: true, values: [:online, :offline, :busy, :idle, :error]
 
+  @spec status_dot(map()) :: Phoenix.LiveView.Rendered.t()
   def status_dot(assigns) do
     ~H"""
     <span class={["studio-status-dot", "studio-status-#{@status}"]} aria-hidden="true"></span>
@@ -113,6 +120,7 @@ defmodule JidoStudio.Components do
     attr :row_header, :boolean
   end
 
+  @spec data_table(map()) :: Phoenix.LiveView.Rendered.t()
   def data_table(assigns) do
     assigns = assign(assigns, :stream?, match?(%Phoenix.LiveView.LiveStream{}, assigns.rows))
 
@@ -147,6 +155,7 @@ defmodule JidoStudio.Components do
     attr :patch, :string, required: true
   end
 
+  @spec tabs(map()) :: Phoenix.LiveView.Rendered.t()
   def tabs(assigns) do
     ~H"""
     <nav class="studio-tabs" aria-label={@label}>
@@ -161,6 +170,7 @@ defmodule JidoStudio.Components do
   attr :description, :string, default: nil
   slot :inner_block
 
+  @spec empty_state(map()) :: Phoenix.LiveView.Rendered.t()
   def empty_state(assigns) do
     ~H"""
     <div class="studio-empty">
@@ -176,6 +186,7 @@ defmodule JidoStudio.Components do
   slot :inner_block, required: true
   slot :actions
 
+  @spec notice(map()) :: Phoenix.LiveView.Rendered.t()
   def notice(assigns) do
     ~H"""
     <div class={["studio-notice", "studio-tone-#{@tone}"]}>
@@ -191,6 +202,7 @@ defmodule JidoStudio.Components do
   attr :description, :string, default: nil
   slot :inner_block
 
+  @spec dialog(map()) :: Phoenix.LiveView.Rendered.t()
   def dialog(assigns) do
     ~H"""
     <dialog
@@ -221,6 +233,7 @@ defmodule JidoStudio.Components do
     attr :label, :string, required: true
   end
 
+  @spec panes(map()) :: Phoenix.LiveView.Rendered.t()
   def panes(assigns) do
     ~H"""
     <div class="studio-panes">

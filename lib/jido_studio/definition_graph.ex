@@ -105,23 +105,9 @@ defmodule JidoStudio.DefinitionGraph do
 
     dependencies =
       Enum.flat_map(components, fn component ->
-        sources =
-          case component["needs"] do
-            [] ->
-              [input.id]
-
-            needs ->
-              for name <- needs, source <- Map.get(nodes_by_component, name, []), do: source.id
-          end
-
-        for source <- sources,
+        for source <- dependency_sources(component["needs"], nodes_by_component, input.id),
             destination <- Map.fetch!(nodes_by_component, component["name"]),
-            do:
-              edge(
-                source,
-                destination.id,
-                if(source == input.id, do: "Flow entry", else: "Dependency")
-              )
+            do: edge(source, destination.id, dependency_label(source, input.id))
       end)
 
     output_edges =
@@ -137,6 +123,15 @@ defmodule JidoStudio.DefinitionGraph do
     columns = [[input] | columns] ++ [[output]] ++ if(outcomes == [], do: [], else: [outcomes])
 
     graph(key, label(flow["name"]), columns, edges, :flow)
+  end
+
+  defp dependency_label(input_id, input_id), do: "Flow entry"
+  defp dependency_label(_source, _input_id), do: "Dependency"
+
+  defp dependency_sources([], _nodes_by_component, input_id), do: [input_id]
+
+  defp dependency_sources(needs, nodes_by_component, _input_id) do
+    for name <- needs, source <- Map.get(nodes_by_component, name, []), do: source.id
   end
 
   defp component_nodes(%{"kind" => "parallel", "options" => [_ | _]} = component, _flows) do
