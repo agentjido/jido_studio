@@ -203,12 +203,15 @@ defmodule JidoStudio.TurnsLive do
 
   defp label(_value), do: "Unavailable"
 
-  defp failure_message(:not_configured),
+  # assign_async wraps a returned error as {:error, reason}.
+  defp failure_message({:error, :not_configured}),
     do: "The host must connect a Jido runtime to this Studio mount."
 
-  defp failure_message(:runtime_unavailable),
+  defp failure_message({:error, :runtime_unavailable}),
     do: "Studio could not reach the configured Jido runtime."
 
-  defp failure_message(:not_found), do: "This instance is no longer resident in this partition."
+  defp failure_message({:error, :not_found}),
+    do: "This instance is no longer resident in this partition."
+
   defp failure_message(_reason), do: "Studio could not load the recent turns."
 end
