@@ -67,6 +67,17 @@ defmodule JidoStudio.TurnsLiveTest do
     assert render_async(view) =~ "The host must connect a Jido runtime"
   end
 
+  test "explains a history timeout", %{conn: conn} do
+    start_supervised!({Jido, name: @runtime})
+    start_agent!(Counter, @id, "review")
+    :ok = :sys.suspend(JidoStudio.TurnHistory)
+    on_exit(fn -> :sys.resume(JidoStudio.TurnHistory) end)
+
+    assert {:ok, view, _html} = live(conn, @path)
+    render_async(view, 3_000)
+    assert has_element?(view, ".studio-notice", "turn history took too long to respond")
+  end
+
   test "applies the host authorization before opening a history link", %{conn: conn} do
     conn = init_test_session(conn, studio_test_access: "forbidden")
     assert {:error, {:redirect, %{to: "/login"}}} = live(conn, @path)

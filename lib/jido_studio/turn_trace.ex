@@ -17,14 +17,15 @@ defmodule JidoStudio.TurnTrace do
     @settled
   ]
 
-  @spec run(pid(), struct(), [atom()]) :: {:ok, map()} | {:error, atom()}
-  def run(pid, signal, reply_fields) do
+  @spec run(pid(), struct(), [atom()], timeout()) ::
+          {:ok, map()} | {:error, atom() | {:turn_timeout, map()}}
+  def run(pid, signal, reply_fields, timeout \\ 5_000) do
     caller = self()
     ref = make_ref()
 
     # The capture must detach even if LiveView closes while the call is pending.
     {_pid, monitor} =
-      spawn_monitor(fn -> send(caller, {ref, capture(pid, signal, reply_fields)}) end)
+      spawn_monitor(fn -> send(caller, {ref, capture(pid, signal, reply_fields, timeout)}) end)
 
     receive do
       {^ref, result} ->
@@ -36,14 +37,14 @@ defmodule JidoStudio.TurnTrace do
     end
   end
 
-  defp capture(pid, signal, reply_fields) do
+  defp capture(pid, signal, reply_fields, timeout) do
     with {:ok, signal, trace} <- Context.ensure_trace(signal) do
       ref = make_ref()
       config = {self(), ref, trace.trace_id}
       :ok = :telemetry.attach_many(ref, @events, &__MODULE__.record/4, config)
 
       try do
-        case AgentServer.call(pid, signal, 5_000) do
+        case AgentServer.call(pid, signal, timeout) do
           {:ok, turn} ->
             deadline = System.monotonic_time(:millisecond) + 250
             events = collect(ref, turn.turn_id, deadline, [])
@@ -64,8 +65,12 @@ defmodule JidoStudio.TurnTrace do
             {:error, :turn_rejected}
         end
       catch
-        :exit, {:timeout, _details} -> {:error, :turn_timeout}
-        :exit, _reason -> {:error, :turn_unavailable}
+        :exit, {:timeout, _details} ->
+          # The agent may still commit the turn, so keep its identifiers.
+          {:error, {:turn_timeout, %{signal_id: signal.id, trace_id: trace.trace_id}}}
+
+        :exit, _reason ->
+          {:error, :turn_unavailable}
       after
         :telemetry.detach(ref)
       end
