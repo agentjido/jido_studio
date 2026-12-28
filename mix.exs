@@ -47,7 +47,7 @@ defmodule JidoStudio.MixProject do
       {:lazy_html, "~> 0.1", only: :test},
       {:mix_audit, "~> 2.1", only: :dev, runtime: false},
       {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
-      {:plumbline, "1.0.0-rc.1", only: plumbline_envs(), runtime: false}
+      {:plumbline, "1.0.0-rc.3", only: plumbline_envs(), runtime: false}
     ]
   end
 
