@@ -2,10 +2,7 @@
 
 ## Project overview
 
-Jido Studio is an embeddable Phoenix LiveView dashboard. On `main`, which
-targets Jido v3, it provides a mount macro, a layout, and an Overview page. The host provides
-the root layout and LiveView client. The local integration target is
-`studio_playground/`, which runs Jido v3.
+Jido Studio is an embeddable Phoenix LiveView dashboard. On `main`, it provides a mount macro, layout, overview, agent inspection, turn history and definition components for Jido v3. The host provides the root layout and LiveView client. The integration target is `studio_playground/`.
 
 The Jido v2 implementation is kept on the `v2.x` branch.
 
