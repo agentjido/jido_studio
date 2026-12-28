@@ -13,10 +13,10 @@ recent turns.
 
 Studio adds an operator view to Jido and runs no agents itself; it mounts
 without Jido, but its Agents pages need a Jido 3.0.0-beta.3 runtime.
-[Usage rules](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/usage-rules.md) · [Jido ecosystem](https://jido.run/ecosystem)
+[Usage rules](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/usage-rules.md) · [Jido ecosystem](https://jido.run/ecosystem)
 
-> **Status:** Not yet published on Hex. This README documents commit `e92a34e`
-> on `main`, the Jido v3 rebuild, installed from Git. It depends on the Jido
+> **Status:** Not yet published on Hex. This README documents commit `ae630e5`
+> of the Jido v3 rebuild, installed from Git. It depends on the Jido
 > 3.0.0-beta.3 prerelease, so evaluate it outside production and expect options
 > to change before the first Hex release. For Jido 2, use the
 > [`v2.x` branch](https://github.com/agentjido/jido_studio/tree/v2.x).
@@ -34,7 +34,7 @@ routing, authentication, and the runtime in your hands:
 - **Your authorization** decides who sees it. See [Restrict Studio to roles your app assigns](#restrict-studio-to-roles-your-app-assigns).
 - **Scoped views** show one runtime partition. See [Show one partition in a second mount](#show-one-partition-in-a-second-mount).
 - **Strict CSP** support through nonces. See [Serve Studio under a strict Content Security Policy](#serve-studio-under-a-strict-content-security-policy).
-- **Definition data** for an agent's routes without starting it. See [Read an agent definition without starting it](#read-an-agent-definition-without-starting-it).
+- **Definition views** of an agent's routes in your own pages, without starting it. See [Show an agent definition in your own LiveView](#show-an-agent-definition-in-your-own-liveview).
 
 ## Requirements
 
@@ -55,7 +55,7 @@ def deps do
   [
     {:jido, "== 3.0.0-beta.3"},
     {:jido_studio,
-     github: "agentjido/jido_studio", ref: "e92a34e0e3113be46d613d3a7255df038437ed54"}
+     github: "agentjido/jido_studio", ref: "ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73"}
   ]
 end
 ```
@@ -169,14 +169,14 @@ before any page renders.
 
 Only the router options select the runtime and partition. Pages read through
 Jido's public functions with a
-[1.5 second timeout](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/agent_reads.ex).
+[1.5 second timeout](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/agent_reads.ex).
 The status and snapshot panels load and retry independently, and Refresh reads
 current data. The snapshot summary shows the definition, version, revision,
 and state field count; state values stay in the runtime.
 
 Turn history comes from Jido's `[:jido, :agent_server, :turn, :settled]`
 telemetry. Studio
-[keeps up to 512 turn summaries](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/turn_history.ex)
+[keeps up to 512 turn summaries](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/turn_history.ex)
 in memory on the local node and shows up to 50 for the agent's current
 activation. History starts when
 Studio's application starts, so earlier turns and earlier activations don't
@@ -190,7 +190,7 @@ select a runtime or partition.
 ## Examples
 
 Each example starts from the Quick start app and was run against commit
-`e92a34e` with Jido 3.0.0-beta.3. None calls an external service.
+`ae630e5` with Jido 3.0.0-beta.3. None calls an external service.
 
 ### Find out why a turn failed
 
@@ -251,7 +251,7 @@ With the options shown in this README, Studio's pages only read, so `:all` and
 `:read_only` show the same pages. Any handler that changes runtime or stored
 data must check `JidoStudio.Access.allowed?(socket, :action)` on the server
 first; hiding a button isn't enough. See
-[`JidoStudio.Access`](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/access.ex).
+[`JidoStudio.Access`](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/access.ex).
 
 ### Show one partition in a second mount
 
@@ -277,7 +277,7 @@ Then start an agent in that partition from IEx:
 `http://localhost:4000/ops-studio/agents` lists only `nightly-sync`, and its
 sidebar shows "Partition · operations". `/studio/agents` still lists only
 `counter-1`. See the
-[router options](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/router.ex).
+[router options](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/router.ex).
 
 ### Serve Studio under a strict Content Security Policy
 
@@ -319,7 +319,7 @@ If the host uses separate assigns, pass
 empty, Studio renders without a nonce and the policy blocks it. The host's own
 assets are its job: a generated app's root layout has an inline theme script
 that needs `nonce={assigns[:csp_nonce]}` too. The
-[`:csp_nonce_assign_key` option](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/router.ex)
+[`:csp_nonce_assign_key` option](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/router.ex)
 documents both forms.
 
 ### Read an agent definition without starting it
@@ -348,12 +348,66 @@ IO.inspect(Enum.map(graph.edges, &{&1.from, &1.to, &1.label}))
 ```
 
 The second argument to `from_visual_map/2` adds compiler levels and
-dependencies for Flow graphs. `JidoStudio.DefinitionComponents.definition/1`
-renders this data as a read-only routes, canvas, topology, and resources view.
-At this commit its styles load only inside Studio's own pages, so a host
-LiveView that renders it gets unstyled markup. The playground's
-[Goliath definition page](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/studio_playground/lib/studio_playground_web/live/goliath_definition_live.ex)
-shows the complete component wiring.
+dependencies for Flow graphs, which the canvas uses to lay out each step.
+[`JidoStudio.DefinitionGraph`](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/definition_graph.ex)
+describes the graph format.
+
+### Show an agent definition in your own LiveView
+
+`JidoStudio.DefinitionComponents.definition/1` renders definition data as a
+read-only view, and `frame/1` around it supplies Studio's styles and canvas
+script, so the view looks as it does inside Studio. This LiveView shows the
+Counter's routes. Save it as `lib/my_app_web/live/counter_definition_live.ex`:
+
+```elixir
+defmodule MyAppWeb.CounterDefinitionLive do
+  use MyAppWeb, :live_view
+  alias JidoStudio.{DefinitionComponents, DefinitionSnapshot}
+
+  def mount(_params, _session, socket) do
+    visual_map = %{
+      root: MyApp.Counter,
+      agents: %{MyApp.Counter => Jido.Agent.definition(MyApp.Counter)},
+      flows: %{}
+    }
+    definition = DefinitionSnapshot.from_visual_map(visual_map)
+    {:ok, assign(socket, definition: definition, filter: to_form(%{}, as: :signals))}
+  end
+
+  def render(assigns) do
+    ~H"""
+    <DefinitionComponents.frame>
+      <DefinitionComponents.definition
+        definition={@definition}
+        route={hd(@definition["routes"])}
+        routes={@definition["routes"]}
+        filter={@filter}
+        view="routes"
+        view_path={fn _view -> ~p"/counter-definition" end}
+        signal_path={fn _signal -> ~p"/counter-definition" end}
+      />
+    </DefinitionComponents.frame>
+    """
+  end
+end
+```
+
+Add `live "/counter-definition", CounterDefinitionLive` to the browser scope
+in your router, and open `http://localhost:4000/counter-definition`. The page
+shows a dark Studio panel titled "Counter" with a "Read-only definition"
+badge, the `counter.increment` route in the signal catalog, and its
+`MyApp.Counter.Increment` Action and "Commit from output" state change.
+
+This page renders only the routes view. To switch views and drive the canvas,
+handle `view` and `signal` params in `handle_params/3` and build the graph
+with `DefinitionGraph.build/4`, as the playground's
+[Goliath definition page](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/studio_playground/lib/studio_playground_web/live/goliath_definition_live.ex)
+does. Under a nonce-based CSP, pass the nonce with `nonce={@csp_nonce}` after
+copying it into the session with a `live_session` session callback. The canvas
+script runs only on a full page load, so link to the page with `href`, not
+`navigate`. The
+[usage rules](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/usage-rules.md)
+cover both.
 
 ## When to use something else
 
@@ -367,13 +421,13 @@ side by side. For a Jido 2 application, use the Studio on the
 Studio has no published HexDocs yet; run `mix docs` in a checkout to build
 the API reference.
 
-- [Usage rules](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/usage-rules.md):
+- [Usage rules](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/usage-rules.md):
   mounting, access, and definition rules in one page.
-- [`JidoStudio.Router`](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/router.ex):
+- [`JidoStudio.Router`](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/router.ex):
   every `jido_studio/2` option.
-- [`JidoStudio.Access`](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/lib/jido_studio/access.ex):
+- [`JidoStudio.Access`](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/lib/jido_studio/access.ex):
   access levels and permission checks.
-- [Playground](https://github.com/agentjido/jido_studio/blob/e92a34e0e3113be46d613d3a7255df038437ed54/studio_playground/README.md):
+- [Playground](https://github.com/agentjido/jido_studio/blob/ae630e5233ae2eb0bf64a3c9d31b9876bc2b5d73/studio_playground/README.md):
   a complete host app with sample agents and the Goliath definition.
 - [Jido 3.0.0-beta.3 documentation](https://hexdocs.pm/jido/3.0.0-beta.3/):
   defining agents and running the runtime Studio inspects.
@@ -386,11 +440,16 @@ the API reference.
 - **Elixir and OTP:** Studio requires Elixir `~> 1.18`. CI runs the tests on
   Elixir 1.19 with OTP 27 and 28, and compile and quality checks on Elixir 1.20
   with OTP 29. Elixir 1.18 isn't tested in CI.
-- **Fixes:** land on `main` only; there are no maintained releases. The
-  `v2.x` branch keeps the Jido 2 version, with no announced end date.
-- **Security:** the repository has no private reporting channel yet. Don't
-  report vulnerabilities in a public issue; ask a maintainer on
-  [Discord](https://jido.run/discord) for a private contact.
+- **Fixes:** there are no tagged releases, so fixes ship as commits. `main`
+  gets features and fixes for the Jido v3 line. The
+  [`v2.x` branch](https://github.com/agentjido/jido_studio/tree/v2.x) keeps
+  the Jido 2 version, gets security fixes, and stays supported for the
+  foreseeable future, with no planned end date.
+- **Security:** report vulnerabilities privately through
+  [GitHub private vulnerability reporting](https://github.com/agentjido/jido_studio/security/advisories/new),
+  never in a public issue. The
+  [security policy](https://github.com/agentjido/jido_studio/blob/main/SECURITY.md)
+  covers supported lines and disclosure.
 - **Changes:** the [changelog](https://github.com/agentjido/jido_studio/blob/main/CHANGELOG.md)
   starts with the first Hex release.
 
