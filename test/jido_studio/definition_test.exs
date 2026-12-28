@@ -1,6 +1,7 @@
 defmodule JidoStudio.DefinitionTest do
   use ExUnit.Case, async: true
 
+  import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
   alias JidoStudio.{DefinitionComponents, DefinitionGraph, DefinitionSnapshot}
@@ -166,6 +167,47 @@ defmodule JidoStudio.DefinitionTest do
 
       assert render_definition("canvas", route["signal"], nested_graph, "route", nil) =~
                "Back to route"
+    end
+  end
+
+  describe "definition frame for a host LiveView" do
+    test "scopes Studio's styles and the canvas script around the definition" do
+      assigns = %{nonce: "host-nonce"}
+
+      html =
+        rendered_to_string(~H"""
+        <DefinitionComponents.frame nonce={@nonce}>
+          <p id="host-content">Definition</p>
+        </DefinitionComponents.frame>
+        """)
+
+      document = LazyHTML.from_fragment(html)
+      [style] = document |> LazyHTML.query("#studio-shell > style") |> Enum.to_list()
+      [script] = document |> LazyHTML.query("#studio-shell > script") |> Enum.to_list()
+
+      assert LazyHTML.attribute(style, "nonce") == ["host-nonce"]
+      assert LazyHTML.attribute(script, "nonce") == ["host-nonce"]
+      assert LazyHTML.text(style) =~ "#studio-definition {"
+      assert LazyHTML.text(style) =~ "#studio-shell.studio-definition-frame {"
+      assert LazyHTML.text(script) =~ ~s(customElements.define("jido-definition-canvas")
+      # The shell script needs Studio's sidebar, which a host page lacks.
+      refute LazyHTML.text(script) =~ "studio-sidebar-toggle"
+      assert html =~ ~s(<div id="studio-main">)
+      assert html =~ ~s(<p id="host-content">Definition</p>)
+    end
+
+    test "uses separate style and script nonces" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <DefinitionComponents.frame nonce="both" style_nonce="style" script_nonce="script">
+          Definition
+        </DefinitionComponents.frame>
+        """)
+
+      assert html =~ ~s(<style id="studio-shell-styles" nonce="style">)
+      assert html =~ ~s(<script id="studio-definition-script" nonce="script">)
     end
   end
 

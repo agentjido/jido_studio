@@ -284,3 +284,15 @@
     transition: none;
   }
 }
+
+/* JidoStudio.DefinitionComponents.frame/1 embeds Studio content in a host page. */
+#studio-shell.studio-definition-frame {
+  display: block;
+  block-size: auto;
+  overflow: visible;
+  transition: none;
+}
+
+#studio-shell.studio-definition-frame #studio-main {
+  overflow: visible;
+}

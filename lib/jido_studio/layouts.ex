@@ -2,28 +2,15 @@ defmodule JidoStudio.Layouts do
   @moduledoc false
   use Phoenix.Component
 
-  alias JidoStudio.Mount
-
-  @external_resource Path.join(__DIR__, "shell.css")
-  @external_resource Path.join(__DIR__, "shell.js")
-  @external_resource Path.join(__DIR__, "components.css")
-  @external_resource Path.join(__DIR__, "definition.css")
-  @external_resource Path.join(__DIR__, "definition_canvas.css")
-  @external_resource Path.join(__DIR__, "definition_canvas.js")
-  @shell_styles File.read!(Path.join(__DIR__, "shell.css")) <>
-                  File.read!(Path.join(__DIR__, "components.css")) <>
-                  File.read!(Path.join(__DIR__, "definition.css")) <>
-                  File.read!(Path.join(__DIR__, "definition_canvas.css"))
-  @shell_script File.read!(Path.join(__DIR__, "shell.js")) <>
-                  File.read!(Path.join(__DIR__, "definition_canvas.js"))
+  alias JidoStudio.{Assets, Mount}
 
   @doc false
   @spec studio(map()) :: Phoenix.LiveView.Rendered.t()
   def studio(assigns) do
     assigns =
       assign(assigns,
-        shell_styles: @shell_styles,
-        shell_script: @shell_script,
+        shell_styles: Assets.styles(),
+        shell_script: Assets.shell_script(),
         jido_version: Application.spec(:jido, :vsn)
       )
 
