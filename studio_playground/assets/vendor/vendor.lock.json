@@ -1,0 +1,30 @@
+{
+  "daisyui.js": {
+    "package": "daisyui",
+    "version": "5.0.35",
+    "source": "https://raw.githubusercontent.com/phoenixframework/phoenix/v1.8.3/installer/templates/phx_assets/daisyui.js",
+    "license": "MIT",
+    "sha256": "e0c1f98cc1fb11f7c6b7cfba7c1a9a34243305c736635fcb5f6525515778dca6"
+  },
+  "daisyui-theme.js": {
+    "package": "daisyui",
+    "version": "5.0.35",
+    "source": "https://raw.githubusercontent.com/phoenixframework/phoenix/v1.8.3/installer/templates/phx_assets/daisyui-theme.js",
+    "license": "MIT",
+    "sha256": "cd78854d8c0b617b5f619fb0e675c42fe9c65ae3921e2f103216f5d0439fa0e8"
+  },
+  "heroicons.js": {
+    "package": "phx_new",
+    "version": "1.8.3",
+    "source": "https://raw.githubusercontent.com/phoenixframework/phoenix/v1.8.3/installer/templates/phx_assets/heroicons.js",
+    "license": "MIT",
+    "sha256": "ef034388d72ae67b2529934fe73ae3209f4f3f7ca7e566a531d142ed52a45623"
+  },
+  "topbar.js": {
+    "package": "topbar",
+    "version": "3.0.0",
+    "source": "https://registry.npmjs.org/topbar/-/topbar-3.0.0.tgz",
+    "license": "MIT",
+    "sha256": "5683ab34a4fa482d9bc1227a539c445fd5dc934530a05b68f03d00cd97cae2a0"
+  }
+}

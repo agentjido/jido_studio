@@ -39,6 +39,29 @@ The demo uses the following Jido v3.0.0-beta.3 interfaces:
 
 Run `mix precommit` to compile, format, and run the tests.
 
+## Verify vendored JavaScript
+
+From the repository root, run the same offline check as CI with Node.js 22 or newer.
+No dependency install is required.
+
+```sh
+node studio_playground/assets/verify-vendor.mjs
+```
+
+The check compares every `.js` file under `assets/vendor` with
+[vendor.lock.json](assets/vendor/vendor.lock.json). It checks file names and
+SHA-256 hashes, not security advisories. Review the listed versions separately.
+
+For updates, choose a pinned release, review the source and license, and update
+the inventory entry in the same change. Hash the bytes you commit with
+`sha256sum assets/vendor/*.js` from `studio_playground/`.
+
+- Update both daisyUI files together. The Phoenix copies of daisyUI v5.0.35
+  differ from the upstream release only in trailing whitespace.
+- Generate `heroicons.js` from the `phx_new` 1.8.3 template for a standalone
+  app (`in_umbrella: false`). `mix.lock` pins the SVG icons separately.
+- Extract `package/topbar.js` from the pinned npm archive.
+
 ## Inspect the Goliath definition
 
 Open [Goliath definition](http://localhost:4702/studio/definitions/goliath) from
