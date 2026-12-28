@@ -180,6 +180,7 @@ defmodule JidoStudio.AgentsLiveTest do
     render_async(view, 2_000)
 
     assert has_element?(view, ".studio-notice", "may still commit this turn")
+    render_async(view, 2_000)
     notice = facts(view, ".studio-notice")
     assert has_element?(view, "#studio-agent-turn-history[href='#{@list_path}/slow/turns']")
     assert has_element?(view, "#studio-agent-signal-actions button[disabled]", "Run slowly")
@@ -234,6 +235,9 @@ defmodule JidoStudio.AgentsLiveTest do
       assert has_element?(view, "#studio-agent-trace li", "Action finished")
       assert has_element?(view, "#studio-agent-trace li", "State committed")
       assert has_element?(view, "#studio-agent-trace li", "Turn settled")
+
+      # Completing the signal starts a second round of async panel reads.
+      render_async(view, 2_000)
       assert facts(view, "#studio-agent-snapshot")["Agent revision"] == "1"
       assert %{agent: %{state: %{count: 1}}, agent_revision: 1} = Jido.AgentServer.snapshot(pid)
     end
@@ -246,6 +250,7 @@ defmodule JidoStudio.AgentsLiveTest do
       render_click(view, "send_signal", %{"type" => "test.counter.increment"})
       render_async(view, 2_000)
       assert has_element?(view, ".studio-notice", "Return to the agent list")
+      render_async(view, 2_000)
       assert has_element?(view, "#studio-agent-snapshot", "no longer resident in this partition")
       refute has_element?(view, "#studio-agent-signal-actions")
     end
