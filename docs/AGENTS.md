@@ -8,8 +8,7 @@ source, date, and status. Review its claims before you use it as evidence.
 
 ### Place documents
 
-- Keep instructions for current tasks in guides and current system facts in
-  reference. Record accepted decisions with their reasons.
+- Keep task instructions in `guides/`. Update current system facts in the document linked from the [index](README.md). Record accepted decisions with their reasons.
 - Keep active plans and decision roadmaps at their existing paths.
 - Keep historical material in archive with its version and source. Mark which
   behavior was observed and which behavior came from code, tests, or specs.
