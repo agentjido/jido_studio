@@ -53,3 +53,23 @@ visual map into JSON-compatible data. `JidoStudio.DefinitionComponents.definitio
 renders that data read-only, and `JidoStudio.DefinitionGraph.build/4` builds the
 canvas graph for a selected route. These modules never start or call an agent.
 Only pass definitions whose initial state the reader may see.
+
+In a host LiveView, wrap `definition/1` in
+`JidoStudio.DefinitionComponents.frame/1`. The frame renders Studio's styles
+and the canvas script, so the definition looks as it does inside Studio.
+
+```heex
+<JidoStudio.DefinitionComponents.frame nonce={@csp_nonce}>
+  <JidoStudio.DefinitionComponents.definition definition={@definition} ... />
+</JidoStudio.DefinitionComponents.frame>
+```
+
+- Render one frame per page, and never on a page that Studio renders.
+- Under a nonce-based Content Security Policy, pass the request's nonce with
+  `:nonce`, or with `:style_nonce` and `:script_nonce`. A LiveView can't read
+  connection assigns, so copy the nonce into the session with a `live_session`
+  session callback, such as `session: {MyAppWeb.CSPNonce, :session, []}`, and
+  assign it in `mount/3`.
+- The canvas script runs when the page loads over HTTP. Link to the page with
+  `href` rather than a LiveView `navigate`, or the canvas draws no connections
+  and can't pan or zoom until the page reloads.

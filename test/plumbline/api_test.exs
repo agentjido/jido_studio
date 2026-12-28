@@ -23,6 +23,7 @@ defmodule JidoStudio.PublicAPITest do
 
   public_api JidoStudio.DefinitionComponents do
     @spec definition(map()) :: Phoenix.LiveView.Rendered.t()
+    @spec frame(map()) :: Phoenix.LiveView.Rendered.t()
   end
 
   public_api JidoStudio.DefinitionGraph do
