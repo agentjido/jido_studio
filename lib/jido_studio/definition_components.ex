@@ -1,11 +1,66 @@
 defmodule JidoStudio.DefinitionComponents do
-  @moduledoc "Read-only LiveView components for a Jido agent definition snapshot."
+  @moduledoc """
+  Read-only LiveView components for a Jido agent definition snapshot.
+
+  Inside a host LiveView, wrap `definition/1` in `frame/1`, which provides
+  Studio's styles and canvas script:
+
+      <JidoStudio.DefinitionComponents.frame nonce={@csp_nonce}>
+        <JidoStudio.DefinitionComponents.definition definition={@definition} ... />
+      </JidoStudio.DefinitionComponents.frame>
+  """
 
   use Phoenix.Component
   import JidoStudio.Components, only: [badge: 1, page_header: 1, tabs: 1]
 
+  alias JidoStudio.Assets
   alias JidoStudio.DefinitionCanvas, as: Canvas
   alias JidoStudio.DefinitionOverviewComponents, as: Overview
+
+  attr :nonce, :string,
+    default: nil,
+    doc: "Content Security Policy nonce for the style and script tags."
+
+  attr :style_nonce, :string, default: nil, doc: "Nonce for the style tag. Overrides `:nonce`."
+  attr :script_nonce, :string, default: nil, doc: "Nonce for the script tag. Overrides `:nonce`."
+  slot :inner_block, required: true
+
+  @doc """
+  Renders Studio's styles and canvas script around its content.
+
+  Use it to show `definition/1` in a host LiveView with Studio's dark palette.
+  It renders fixed element IDs, so use one frame per page and never on a page
+  that Studio itself renders. Under a nonce-based Content Security Policy, pass
+  the request's nonce. Without one, a strict policy blocks the styles.
+
+  The canvas script defines a custom element when the page first loads. After a
+  LiveView `navigate` from another page, the canvas draws no connections and
+  can't pan or zoom until the page reloads, so link to the page with `href`.
+  """
+  @spec frame(map()) :: Phoenix.LiveView.Rendered.t()
+  def frame(assigns) do
+    assigns =
+      assign(assigns,
+        styles: Assets.styles(),
+        script: Assets.canvas_script(),
+        style_nonce: assigns.style_nonce || assigns.nonce,
+        script_nonce: assigns.script_nonce || assigns.nonce
+      )
+
+    ~H"""
+    <div id="studio-shell" class="studio-definition-frame">
+      <style id="studio-shell-styles" nonce={@style_nonce}>
+        <%= Phoenix.HTML.raw(@styles) %>
+      </style>
+      <div id="studio-main">
+        {render_slot(@inner_block)}
+      </div>
+      <script id="studio-definition-script" nonce={@script_nonce}>
+        <%= Phoenix.HTML.raw(@script) %>
+      </script>
+    </div>
+    """
+  end
 
   attr :definition, :map, required: true
   attr :route, :map, required: true
