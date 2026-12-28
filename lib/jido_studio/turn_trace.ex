@@ -20,20 +20,16 @@ defmodule JidoStudio.TurnTrace do
   @spec run(pid(), struct(), [atom()], timeout()) ::
           {:ok, map()} | {:error, atom() | {:turn_timeout, map()}}
   def run(pid, signal, reply_fields, timeout \\ 5_000) do
-    caller = self()
-    ref = make_ref()
-
     # The capture must detach even if LiveView closes while the call is pending.
-    {_pid, monitor} =
-      spawn_monitor(fn -> send(caller, {ref, capture(pid, signal, reply_fields, timeout)}) end)
+    task =
+      Task.Supervisor.async_nolink(__MODULE__.Supervisor, fn ->
+        capture(pid, signal, reply_fields, timeout)
+      end)
 
-    receive do
-      {^ref, result} ->
-        Process.demonitor(monitor, [:flush])
-        result
-
-      {:DOWN, ^monitor, :process, _pid, _reason} ->
-        {:error, :turn_unavailable}
+    # Only the agent call times out: its result carries the signal and trace IDs.
+    case Task.yield(task, :infinity) do
+      {:ok, result} -> result
+      {:exit, _reason} -> {:error, :turn_unavailable}
     end
   end
 
