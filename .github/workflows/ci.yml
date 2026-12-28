@@ -92,6 +92,9 @@ jobs:
       - name: Compile
         run: mix compile --warnings-as-errors
 
+      - name: Run README and guide examples
+        run: mix run .github/scripts/readme.exs
+
       # Reads saved evidence only. Live LLM reviews never run in CI.
       - name: Assess with Plumbline
         run: mix plumbline
