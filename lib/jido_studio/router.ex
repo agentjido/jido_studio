@@ -11,20 +11,23 @@ defmodule JidoStudio.Router do
 
   ## Options
 
-    * `:on_mount` runs host hooks before Studio checks `JidoStudio.Access`.
+    * `:on_mount` accepts a LiveView hook (module or `{module, argument}`) or
+      a list of hooks. They run before Studio checks `JidoStudio.Access`.
+      Defaults to `[]`.
     * `:csp_nonce_assign_key` reads a nonce from the HTTP connection assigns.
+      Defaults to `nil`, which disables nonce lookup.
       Pass one atom for both assets or a map with `:style` and `:script` keys
       for separate connection assigns. When the assign is missing or empty,
       Studio renders its assets without a nonce, so a strict policy blocks them.
     * `:live_session_name` names the Phoenix LiveView session. Use a distinct
       atom for each mount in one router. Defaults to `:jido_studio`.
-    * `:showcase` adds the component review page at `/components` under the
-      mount. Defaults to `false`.
-    * `:jido` selects a supervised local Jido v3 runtime by its registered name.
+    * `:showcase` is a boolean that adds the component review page at
+      `/components` under the mount. Defaults to `false`.
+    * `:jido` selects a supervised local Jido v3 runtime by its registered atom.
       It defaults to `nil`, which leaves the runtime disconnected.
     * `:partition` selects one partition in that runtime by its nonempty string
-      name, such as `"operations"`. It defaults to the unpartitioned scope. Set both options in the router, where the host
-      controls which runtime data its users can view.
+      name, such as `"operations"`. It defaults to `nil` (unpartitioned).
+      Set both options in the router to control which data users can view.
 
       import JidoStudio.Router
 

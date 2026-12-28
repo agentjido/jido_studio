@@ -2,6 +2,8 @@
 
 ## Rebuild
 
+- [Migrating to Jido v3](guides/migrating-to-v3.md) maps host configuration,
+  access rules and routes, including features that still require v2.
 - [v2 feature checklist](roadmaps/jido-studio-v2-features.md) lists individual
   capabilities for incremental restoration.
 - [v2 feature inventory](roadmaps/jido-studio-v2-inventory.md) maps the feature

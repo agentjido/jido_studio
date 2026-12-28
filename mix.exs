@@ -65,6 +65,7 @@ defmodule JidoStudio.MixProject do
         "lib",
         "mix.exs",
         "README.md",
+        "docs/guides/migrating-to-v3.md",
         "usage-rules.md",
         "CHANGELOG.md",
         "LICENSE"
@@ -72,7 +73,8 @@ defmodule JidoStudio.MixProject do
       maintainers: ["Mike Hostetler"],
       licenses: ["Apache-2.0"],
       links: %{
-        "Documentation" => "https://hexdocs.pm/jido_studio",
+        "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md",
+        "Documentation" => "#{@source_url}/tree/main/docs",
         "GitHub" => @source_url,
         "Website" => "https://agentjido.xyz"
       }
@@ -86,6 +88,7 @@ defmodule JidoStudio.MixProject do
       source_url: @source_url,
       extras: [
         {"README.md", title: "Home"},
+        {"docs/guides/migrating-to-v3.md", title: "Migrating to Jido v3"},
         {"CHANGELOG.md", title: "Changelog"},
         {"usage-rules.md", title: "Usage Rules"},
         {"LICENSE", title: "License"}
