@@ -9,6 +9,7 @@ defmodule JidoStudio.MixProject do
     [
       app: :jido_studio,
       version: @version,
+      # Supported runtimes start at Elixir 1.19 on Erlang/OTP 27.
       elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
@@ -44,6 +45,7 @@ defmodule JidoStudio.MixProject do
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       {:git_ops, "~> 2.9", only: :dev, runtime: false},
       {:lazy_html, "~> 0.1", only: :test},
+      {:mix_audit, "~> 2.1", only: :dev, runtime: false},
       {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
       {:plumbline, "1.0.0-rc.1", only: plumbline_envs(), runtime: false}
     ]

@@ -19,12 +19,40 @@ jobs:
   ci:
     name: CI
     uses: agentjido/github-actions/.github/workflows/jido-ci.yml@v5
-    secrets: inherit
     with:
-      elixir_versions: '["1.19"]'
+      test_matrix: '[{"otp":"27","elixir":"1.19"},{"otp":"28","elixir":"1.19"},{"otp":"29","elixir":"1.20"}]'
+      audit_command: |
+        mix hex.audit
+        mix deps.audit
+        mix deps.audit --path studio_playground
       credo_command: mix credo --min-priority higher
       docs_command: mix docs -f html
       test_command: mix test
+
+  minimum-dependencies:
+    name: Minimum Phoenix and LiveView
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1.24.0
+        with:
+          otp-version: "29"
+          elixir-version: "1.20"
+      # Only this disposable checkout uses old packages. LiveView 1.0 tests require Floki.
+      - name: Resolve and verify the advertised floors
+        run: |
+          sed -i -e 's/{:phoenix, "~> 1.7"}/{:phoenix, "== 1.7.0"}/' \
+                 -e 's/{:phoenix_live_view, "~> 1.0"}/{:phoenix_live_view, "== 1.0.0"}/' \
+                 -e '/{:lazy_html,/a\      {:floki, "~> 0.36", only: :test},' mix.exs
+          mix deps.get
+          grep -F '"phoenix": {:hex, :phoenix, "1.7.0"' mix.lock
+          grep -F '"phoenix_live_view": {:hex, :phoenix_live_view, "1.0.0"' mix.lock
+      - run: mix test --seed 0
 
   plumbline:
     name: Plumbline
