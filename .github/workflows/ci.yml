@@ -65,6 +65,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Verify playground vendor inventory
         run: node studio_playground/assets/verify-vendor.mjs
@@ -95,3 +98,18 @@ jobs:
       # Reads saved evidence only. Live LLM reviews never run in CI.
       - name: Assess with Plumbline
         run: mix plumbline
+
+      - name: Check compatibility with the base API
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: mix run --no-start .github/scripts/check-api.exs
+
+      - name: Verify a new test fails before the fix
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BUG: ${{ contains(github.event.pull_request.labels.*.name, 'bug') }}
+          MIX_ENV: test
+        run: bash .github/scripts/check-regression.sh
