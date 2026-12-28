@@ -4,6 +4,7 @@ defmodule JidoStudio.Application do
 
   @impl true
   def start(_type, _args) do
-    Supervisor.start_link([JidoStudio.TurnHistory], strategy: :one_for_one)
+    children = [JidoStudio.TurnHistory, {Task.Supervisor, name: JidoStudio.TurnTrace.Supervisor}]
+    Supervisor.start_link(children, strategy: :one_for_one)
   end
 end
