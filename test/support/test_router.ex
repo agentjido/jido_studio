@@ -31,6 +31,28 @@ defmodule JidoStudio.TestRouter do
       partition: "review",
       on_mount: [__MODULE__]
     )
+
+    # Each async LiveView test module starts its own runtime behind its own mount.
+    jido_studio("/agents-runtime",
+      live_session_name: :agents_studio,
+      jido: JidoStudio.TestJido.Agents,
+      partition: "review",
+      on_mount: [__MODULE__]
+    )
+
+    jido_studio("/overview-runtime",
+      live_session_name: :overview_studio,
+      jido: JidoStudio.TestJido.Overview,
+      partition: "review",
+      on_mount: [__MODULE__]
+    )
+
+    jido_studio("/turns-runtime",
+      live_session_name: :turns_studio,
+      jido: JidoStudio.TestJido.Turns,
+      partition: "review",
+      on_mount: [__MODULE__]
+    )
   end
 
   scope "/" do
@@ -67,7 +89,7 @@ defmodule JidoStudio.TestRouter do
             agent: JidoStudio.Test.SlowAgent,
             signal: JidoStudio.Test.SlowAgent.Run,
             label: "Run slowly",
-            timeout: 100
+            timeout: 10
           }
         ]
       )

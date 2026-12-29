@@ -1,10 +1,10 @@
 defmodule JidoStudio.OverviewLiveTest do
-  use JidoStudio.ConnCase, async: false
+  use JidoStudio.ConnCase, async: true
 
   alias JidoStudio.Test.Counter
 
-  @runtime JidoStudio.TestJido
-  @path "/operations/runtime"
+  @runtime JidoStudio.TestJido.Overview
+  @path "/operations/overview-runtime"
 
   test "shows mount instructions when the host has no configured runtime", %{conn: conn} do
     assert {:ok, view, _html} = live(conn, "/operations/inspect")
@@ -21,10 +21,10 @@ defmodule JidoStudio.OverviewLiveTest do
     first = "a/team+agent%?#"
 
     for id <- ["zeta", "epsilon", "delta", "charlie", "bravo", first] do
-      start_agent!(Counter, id, "review")
+      start_agent!(@runtime, Counter, id, "review")
     end
 
-    start_agent!(Counter, "a-other-partition", "private")
+    start_agent!(@runtime, Counter, "a-other-partition", "private")
 
     scope = %{"runtime" => "other-runtime", "node" => "other-node"}
     query = URI.encode_query(Map.put(scope, "partition", "private"))
@@ -75,7 +75,7 @@ defmodule JidoStudio.OverviewLiveTest do
     assert has_element?(view, "#studio-overview-instance-count", "0 in this partition")
     assert has_element?(view, "#studio-overview-instances .studio-empty", "No resident instances")
 
-    start_agent!(Counter, "new-agent", "review")
+    start_agent!(@runtime, Counter, "new-agent", "review")
     view |> element("#studio-overview-refresh", "Refresh") |> render_click()
     render_async(view)
     assert has_element?(view, "#studio-overview-instance-rows a", "new-agent")

@@ -1,10 +1,10 @@
 defmodule JidoStudio.AgentsLiveTest do
-  use JidoStudio.ConnCase, async: false
+  use JidoStudio.ConnCase, async: true
 
-  alias JidoStudio.Test.{Counter, StartingAgent}
+  alias JidoStudio.Test.{Counter, SlowAgent, StartingAgent}
 
-  @runtime JidoStudio.TestJido
-  @list_path "/operations/runtime/agents"
+  @runtime JidoStudio.TestJido.Agents
+  @list_path "/operations/agents-runtime/agents"
 
   setup do
     start_supervised!({Jido, name: @runtime}, id: @runtime)
@@ -13,8 +13,8 @@ defmodule JidoStudio.AgentsLiveTest do
 
   test "loads resident agents and opens an exact instance ID inside the host mount", %{conn: conn} do
     id = "team/agent+100%?#"
-    start_agent!(review_definition(), id, "review")
-    start_agent!(review_definition(), "private-instance", "private")
+    start_agent!(@runtime, review_definition(), id, "review")
+    start_agent!(@runtime, review_definition(), "private-instance", "private")
 
     scope = %{"runtime" => "ignored", "node" => "ignored"}
     path = @list_path <> "?" <> URI.encode_query(scope)
@@ -47,8 +47,8 @@ defmodule JidoStudio.AgentsLiveTest do
   test "counts several instances and shows host links on the list and detail pages", %{
     conn: conn
   } do
-    start_agent!(review_definition(), "one", "review")
-    start_agent!(review_definition(), "two", "review")
+    start_agent!(@runtime, review_definition(), "one", "review")
+    start_agent!(@runtime, review_definition(), "two", "review")
     conn = init_test_session(conn, studio_test_host_links: true)
 
     assert {:ok, view, _html} = live(conn, @list_path)
@@ -64,7 +64,7 @@ defmodule JidoStudio.AgentsLiveTest do
 
   test "keeps dot segments and literal escape prefixes distinct in agent URLs", %{conn: conn} do
     for {id, segment} <- [{".", "~."}, {"..", "~.."}, {"~.", "~~."}] do
-      start_agent!(review_definition(), id, "review")
+      start_agent!(@runtime, review_definition(), id, "review")
       assert {:ok, view, _html} = live(conn, @list_path <> "/" <> segment)
       render_async(view)
       assert has_element?(view, "h1", id)
@@ -87,7 +87,7 @@ defmodule JidoStudio.AgentsLiveTest do
     view |> element("#studio-agent-list-retry") |> render_click()
     assert render_async(view) =~ "No resident instances"
 
-    start_agent!(review_definition(), "new-agent", "review")
+    start_agent!(@runtime, review_definition(), "new-agent", "review")
     view |> element("#studio-refresh-agents") |> render_click()
     assert render_async(view) =~ "new-agent"
 
@@ -110,7 +110,7 @@ defmodule JidoStudio.AgentsLiveTest do
   test "keeps status visible while a starting agent's snapshot fails and retries that panel",
        %{conn: conn} do
     Process.register(self(), StartingAgent)
-    pid = start_agent!(StartingAgent, "starting", "review")
+    pid = start_agent!(@runtime, StartingAgent, "starting", "review")
     assert_receive {:agent_starting, boot}, 2_000
 
     response = get(conn, @list_path <> "/starting")
@@ -138,7 +138,7 @@ defmodule JidoStudio.AgentsLiveTest do
   end
 
   test "reports an instance that is not resident in the mounted partition", %{conn: conn} do
-    start_agent!(review_definition(), "private-instance", "private")
+    start_agent!(@runtime, review_definition(), "private-instance", "private")
 
     assert {:ok, view, _html} = live(conn, @list_path <> "/private-instance?partition=private")
     assert render_async(view) =~ "This instance is no longer resident in this partition."
@@ -146,7 +146,7 @@ defmodule JidoStudio.AgentsLiveTest do
   end
 
   test "explains a read timeout in each panel", %{conn: conn} do
-    pid = start_agent!(review_definition(), "busy", "review")
+    pid = start_agent!(@runtime, review_definition(), "busy", "review")
     :ok = :sys.suspend(pid)
     on_exit(fn -> Process.alive?(pid) && :sys.resume(pid) end)
 
@@ -159,7 +159,8 @@ defmodule JidoStudio.AgentsLiveTest do
   test "keeps the IDs of a timed-out signal and waits for Refresh before another send", %{
     conn: conn
   } do
-    pid = start_agent!(JidoStudio.Test.SlowAgent, "slow", "review")
+    Process.register(self(), SlowAgent)
+    pid = start_agent!(@runtime, SlowAgent, "slow", "review")
     conn = init_test_session(conn, studio_test_access: "allowed")
     test = self()
     handler = {__MODULE__, make_ref()}
@@ -177,28 +178,29 @@ defmodule JidoStudio.AgentsLiveTest do
     assert {:ok, view, _html} = live(conn, @list_path <> "/slow")
     render_async(view)
     render_click(view, "send_signal", %{"type" => "test.slow.run"})
-    render_async(view, 2_000)
+    assert_receive {:slow_run, run}, 2_000
 
-    assert has_element?(view, ".studio-notice", "may still commit this turn")
+    # The 10 ms turn call times out while the action is held, then the panels reload.
     render_async(view, 2_000)
+    assert has_element?(view, ".studio-notice", "may still commit this turn")
     notice = facts(view, ".studio-notice")
     assert has_element?(view, "#studio-agent-turn-history[href='#{@list_path}/slow/turns']")
     assert has_element?(view, "#studio-agent-signal-actions button[disabled]", "Run slowly")
 
     render_click(view, "send_signal", %{"type" => "test.slow.run"})
+    render_async(view, 2_000)
     assert has_element?(view, ".studio-notice", "may still commit this turn")
 
-    # The first turn still commits once, under the signal ID Studio showed.
-    assert_receive {:settled, %{signal_id: signal_id}}, 2_000
-    assert signal_id == notice["Signal ID"]
-    refute_receive {:settled, _meta}, 500
+    # The first turn still commits once, under the signal and trace IDs Studio showed.
+    send(run, :finish_run)
+    signal_id = notice["Signal ID"]
+    trace_id = notice["Trace ID"]
+    assert_receive {:settled, %{signal_id: ^signal_id, trace_id: ^trace_id}}, 2_000
+
+    # The ignored second send never reached the agent.
+    assert %{queue_depth: 0, active_turn_id: nil} = Jido.AgentServer.status(pid)
     assert %{agent: %{state: %{count: 1}}} = Jido.AgentServer.snapshot(pid)
-
-    assert {:ok, [turn]} =
-             JidoStudio.AgentReads.turns(%{jido: @runtime, partition: "review"}, "slow")
-
-    assert turn.signal_id == notice["Signal ID"]
-    assert turn.trace_id == notice["Trace ID"]
+    refute_received {:slow_run, _run}
 
     view |> element("#studio-refresh-instance") |> render_click()
     render_async(view)
@@ -208,7 +210,7 @@ defmodule JidoStudio.AgentsLiveTest do
 
   describe "signals" do
     setup %{conn: conn} do
-      pid = start_agent!(Counter, "counter", "review")
+      pid = start_agent!(@runtime, Counter, "counter", "review")
       {:ok, pid: pid, allowed: init_test_session(conn, studio_test_access: "allowed")}
     end
 

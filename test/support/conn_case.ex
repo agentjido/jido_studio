@@ -17,9 +17,9 @@ defmodule JidoStudio.ConnCase do
     {:ok, conn: Phoenix.ConnTest.init_test_session(Phoenix.ConnTest.build_conn(), %{})}
   end
 
-  @doc "Starts an agent in the test runtime and returns its PID."
-  def start_agent!(definition, id, partition) do
-    {:ok, pid} = Jido.start_agent(JidoStudio.TestJido, definition, id: id, partition: partition)
+  @doc "Starts an agent in a test runtime and returns its PID."
+  def start_agent!(runtime, definition, id, partition) do
+    {:ok, pid} = Jido.start_agent(runtime, definition, id: id, partition: partition)
     pid
   end
 

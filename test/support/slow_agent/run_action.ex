@@ -7,10 +7,16 @@ defmodule JidoStudio.Test.SlowAgent.RunAction do
     schema: Joi.object(%{}),
     output_schema: Joi.object(%{count: Joi.integer()})
 
-  # Outlasts the 100 ms turn timeout that the test router sets for this action.
+  # Holds the turn past the 10 ms timeout that the test router sets for this
+  # action, until the test registered as SlowAgent releases it.
   @impl true
   def run(_params, %{agent_state: %{count: count}}) do
-    Process.sleep(300)
-    {:ok, %{count: count + 1}}
+    send(JidoStudio.Test.SlowAgent, {:slow_run, self()})
+
+    receive do
+      :finish_run -> {:ok, %{count: count + 1}}
+    after
+      10_000 -> {:error, :timeout}
+    end
   end
 end

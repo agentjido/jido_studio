@@ -1,17 +1,17 @@
 defmodule JidoStudio.TurnsLiveTest do
-  use JidoStudio.ConnCase, async: false
+  use JidoStudio.ConnCase, async: true
 
   alias JidoStudio.Test.Counter
   alias JidoStudio.Test.Counter.Increment
 
-  @runtime JidoStudio.TestJido
+  @runtime JidoStudio.TestJido.Turns
   @id "history-agent"
-  @path "/operations/runtime/agents/#{@id}/turns"
+  @path "/operations/turns-runtime/agents/#{@id}/turns"
 
   test "shows and selects real settled turns from the host partition", %{conn: conn} do
     start_supervised!({Jido, name: @runtime})
-    worker = start_agent!(Counter, @id, "review")
-    other_worker = start_agent!(Counter, @id, "private")
+    worker = start_agent!(@runtime, Counter, @id, "review")
+    other_worker = start_agent!(@runtime, Counter, @id, "private")
 
     assert {:ok, view, _html} = live(conn, @path)
     render_async(view)
@@ -69,7 +69,8 @@ defmodule JidoStudio.TurnsLiveTest do
 
   test "explains a history timeout", %{conn: conn} do
     start_supervised!({Jido, name: @runtime})
-    start_agent!(Counter, @id, "review")
+    start_agent!(@runtime, Counter, @id, "review")
+    # TurnHistory is shared, so only this module reads history while it is suspended.
     :ok = :sys.suspend(JidoStudio.TurnHistory)
     on_exit(fn -> :sys.resume(JidoStudio.TurnHistory) end)
 

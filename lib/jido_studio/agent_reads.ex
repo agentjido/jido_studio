@@ -7,7 +7,7 @@ defmodule JidoStudio.AgentReads do
 
   # Shell-only hosts can omit the optional Jido dependency.
   @compile {:no_warn_undefined, [Jido, AgentServer]}
-  @timeout 1_500
+  @timeout Application.compile_env(:jido_studio, :read_timeout, 1_500)
 
   @spec list(JidoStudio.Mount.runtime()) :: {:ok, [String.t()]} | {:error, atom()}
   def list(%{jido: jido, partition: partition} = runtime) do
