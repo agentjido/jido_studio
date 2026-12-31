@@ -60,6 +60,7 @@ defmodule StudioPlayground.MixProject do
       {:dns_cluster, "~> 0.3.0"},
       {:bandit, "~> 1.5"},
       {:jido, "~> 3.0.0-beta.3"},
+      {:zoi, "0.20.1", override: true},
       {:jido_studio, path: ".."}
     ]
   end

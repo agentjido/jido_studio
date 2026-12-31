@@ -38,6 +38,7 @@ defmodule JidoStudio.MixProject do
       {:phoenix, "~> 1.7"},
       {:phoenix_live_view, "~> 1.0"},
       {:jido, "~> 3.0.0-beta.3", optional: true},
+      {:zoi, "0.20.1", optional: true, override: true},
 
       # Dev & Test
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
