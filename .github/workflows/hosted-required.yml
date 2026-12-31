@@ -1,0 +1,108 @@
+name: Hosted required checks
+on:
+  workflow_call:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  ci:
+    name: CI
+    uses: agentjido/github-actions/.github/workflows/jido-ci.yml@fa16d77ff51210b52c1c283e96875eb9d5ca668c
+    with:
+      test_matrix: '[{"otp":"27","elixir":"1.19"},{"otp":"28","elixir":"1.19"},{"otp":"29","elixir":"1.20"}]'
+      audit_command: |
+        mix hex.audit
+        mix deps.audit
+        mix deps.audit --path studio_playground
+      credo_command: mix credo --min-priority higher
+      docs_command: mix docs -f html
+      test_command: mix test
+
+  minimum-dependencies:
+    name: Minimum Phoenix and LiveView
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: "29"
+          elixir-version: "1.20"
+      # Only this disposable checkout uses old packages. LiveView 1.0 tests require Floki.
+      - name: Resolve and verify the advertised floors
+        run: |
+          sed -i -e 's/{:phoenix, "~> 1.7"}/{:phoenix, "== 1.7.0"}/' \
+                 -e 's/{:phoenix_live_view, "~> 1.0"}/{:phoenix_live_view, "== 1.0.0"}/' \
+                 -e '/{:lazy_html,/a\      {:floki, "~> 0.36", only: :test},' mix.exs
+          mix deps.get
+          grep -F '"phoenix": {:hex, :phoenix, "1.7.0"' mix.lock
+          grep -F '"phoenix_live_view": {:hex, :phoenix_live_view, "1.0.0"' mix.lock
+      - run: mix test --seed 0
+
+  plumbline:
+    name: Plumbline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      MIX_ENV: dev
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify playground vendor inventory
+        run: node studio_playground/assets/verify-vendor.mjs
+
+      - name: Setup Beam
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: "29"
+          elixir-version: "1.20"
+
+      - name: Restore Mix and PLT caches
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+            priv/plts
+          key: ${{ runner.os }}-plumbline-otp29-elixir1.20-${{ hashFiles('mix.lock', 'mix.exs') }}
+          restore-keys: |
+            ${{ runner.os }}-plumbline-otp29-elixir1.20-
+
+      - name: Install dependencies
+        run: mix deps.get --check-locked
+
+      - name: Compile
+        run: mix compile --warnings-as-errors
+
+      - name: Run README and guide examples
+        run: mix run .github/scripts/readme.exs
+
+      # Reads saved evidence only. Live LLM reviews never run in CI.
+      - name: Assess with Plumbline
+        run: mix plumbline
+
+      - name: Check compatibility with the base API
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: mix run --no-start .github/scripts/check-api.exs
+
+      - name: Verify a new test fails before the fix
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BUG: ${{ contains(github.event.pull_request.labels.*.name, 'bug') }}
+          MIX_ENV: test
+        run: bash .github/scripts/check-regression.sh
