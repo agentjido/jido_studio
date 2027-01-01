@@ -20,11 +20,16 @@ defmodule JidoStudio.ModelContext do
           <p id="studio-context-missing">
             No report was recorded. This turn may have made no model calls, or the host may not support context reports.
           </p>
+        <% :rejected -> %>
+          <p id="studio-context-rejected">Studio could not verify the reports for this turn.</p>
         <% :expired -> %>
           <p id="studio-context-expired">
             These reports expired. Studio keeps details for the last 64 settled turns on this node.
           </p>
         <% %{attempts: attempts, truncated: truncated} -> %>
+          <p :if={@context[:rejected]} id="studio-context-rejected">
+            Studio could not verify all reports. Some attempts are missing.
+          </p>
           <p :if={truncated}>Only the last eight attempts are available.</p>
           <.comparison attempts={attempts} path={@path} attempt={@attempt} compare={@compare} />
       <% end %>

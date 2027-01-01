@@ -82,6 +82,18 @@ defmodule JidoStudio.ModelContextTest do
     refute html =~ "other-turn"
   end
 
+  test "unknown decisions preserve the other rows without guessing a change" do
+    unknown = %{seq: 3, state: :unknown, reason: :unknown, change: :unavailable}
+    attempt = report(%{entries: [@included, unknown], entry_count: 2})
+    assert attempt.details == :partial
+    html = show([attempt], "1", nil)
+    assert html =~ "Unknown"
+    assert html =~ "Shortened"
+    assert html =~ "Unavailable"
+    assert inspector(:rejected, nil, nil) =~ "could not verify"
+    assert is_nil(ModelAttempt.read(raw(%{entries: [%{unknown | change: :shortened}]})))
+  end
+
   test "malformed records cannot create duplicate rows or contradictory selections" do
     for invalid <- [
           %{entries: [@included, @included], entry_count: 2},

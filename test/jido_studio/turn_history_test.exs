@@ -20,7 +20,7 @@ defmodule JidoStudio.TurnHistoryTest do
     attempt(16, %{entries: List.duplicate(%{}, 49)})
     event(@settled)
 
-    assert [%{context: %{attempts: attempts, truncated: true}}] = list()
+    assert [%{context: %{attempts: attempts, truncated: true, rejected: true}}] = list()
     assert Enum.map(attempts, & &1.model_call) == Enum.to_list(3..10)
     refute :erlang.term_to_binary(attempts) =~ "hidden"
     assert [%{id: "same-turn"} = row] = TurnHistory.list(self(), 1_000)
@@ -42,7 +42,14 @@ defmodule JidoStudio.TurnHistoryTest do
     Task.async(fn -> event(@start) end) |> Task.await()
     attempt(2)
     event(@settled)
-    assert [%{context: :missing}] = list()
+    assert [%{context: :rejected}] = list()
+  end
+
+  test "a rejected report is distinguishable from no event" do
+    event(@start)
+    attempt(1, %{version: 2})
+    event(@settled)
+    assert [%{context: :rejected}] = list()
   end
 
   defp event(name), do: :telemetry.execute(name, %{}, @scope)

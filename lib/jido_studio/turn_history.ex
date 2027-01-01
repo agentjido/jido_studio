@@ -50,9 +50,8 @@ defmodule JidoStudio.TurnHistory do
   def record(@attempt, _, %{explanation: explanation} = metadata, receiver) do
     # Model Actions can run in a different process. Bind them to the exact
     # worker that emitted both boundaries of the same AgentServer span.
-    with key when not is_nil(key) <- correlation(metadata),
-         {id, report} <- ModelAttempt.read(explanation) do
-      GenServer.cast(receiver, {:attempt, key, id, report})
+    if key = correlation(metadata) do
+      GenServer.cast(receiver, {:attempt, key, ModelAttempt.read(explanation)})
     end
 
     :ok
@@ -83,6 +82,7 @@ defmodule JidoStudio.TurnHistory do
     item = %{
       worker: worker,
       attempts: [],
+      rejected: false,
       truncated: false,
       order: System.unique_integer([:monotonic])
     }
@@ -103,10 +103,10 @@ defmodule JidoStudio.TurnHistory do
     {:noreply, %{state | pending: pending}}
   end
 
-  def handle_cast({:attempt, key, id, report}, state) do
+  def handle_cast({:attempt, key, report}, state) do
     case state.pending[key] do
       %{worker: worker} = row when is_pid(worker) ->
-        {:noreply, put_in(state, [:pending, key], add_report(row, id, report))}
+        {:noreply, put_in(state, [:pending, key], add_report(row, report))}
 
       _ ->
         {:noreply, state}
@@ -123,7 +123,9 @@ defmodule JidoStudio.TurnHistory do
     {:noreply, %{state | next: index + 1, turns: turns, pending: pending, reports: reports}}
   end
 
-  defp add_report(row, id, report) do
+  defp add_report(row, nil), do: %{row | rejected: true}
+
+  defp add_report(row, {id, report}) do
     if List.keymember?(row.attempts, id, 0) do
       row
     else
@@ -140,13 +142,16 @@ defmodule JidoStudio.TurnHistory do
   defp store(reports, index, %{worker: worker, attempts: [_ | _] = attempts} = row, worker) do
     context = %{
       attempts: attempts |> Enum.reverse() |> Enum.map(&elem(&1, 1)),
-      truncated: row.truncated
+      truncated: row.truncated,
+      rejected: row.rejected
     }
 
     {index, Map.put(reports, index, context)}
   end
 
-  defp store(reports, _, _, _), do: {nil, reports}
+  defp store(reports, _, nil, _), do: {nil, reports}
+  defp store(reports, _, %{worker: worker, rejected: false}, worker), do: {nil, reports}
+  defp store(reports, _, _, _), do: {:rejected, reports}
 
   @impl true
   def handle_call({:list, worker, selected}, _from, state) do
@@ -163,5 +168,6 @@ defmodule JidoStudio.TurnHistory do
   end
 
   defp context(_reports, nil), do: :missing
+  defp context(_reports, :rejected), do: :rejected
   defp context(reports, slot), do: Map.get(reports, slot, :expired)
 end

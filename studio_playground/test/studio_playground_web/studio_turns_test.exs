@@ -131,7 +131,7 @@ defmodule StudioPlaygroundWeb.StudioTurnsTest do
     summary = %{messages: 0, bytes_by_role: %{}}
     empty = %{first | entries: [], entry_count: 0, projected: summary, prepared: summary}
     truncated = %{second | entries: Enum.take(second.entries, 1), truncated: true}
-    attach_reports(%{worker => [empty, truncated]})
+    attach_reports(%{worker => [empty, %{first | version: 2}, truncated]})
     id = increment!(worker)
 
     assert {:ok, view, _} = conn |> host_get(@path <> "?turn=" <> missing) |> live()
@@ -142,6 +142,7 @@ defmodule StudioPlaygroundWeb.StudioTurnsTest do
     view |> element("#studio-turn-rows tr:first-child a") |> render_click()
     render_async(view)
     assert has_element?(view, "#studio-context-empty-1")
+    assert has_element?(view, "#studio-context-rejected")
     view |> element("#studio-context-show-2") |> render_click()
     assert has_element?(view, "#studio-context-truncated-2", "1 of 10")
 

@@ -43,7 +43,7 @@ defmodule JidoStudio.ModelAttempt do
          thread_rev: count(report[:thread_rev]),
          stage: report.stage,
          budget: allowed(report[:budget], @limits),
-         details: allowed(report[:details], [:complete, :partial]) || :unavailable,
+         details: details(report[:details], rows),
          projected: initial,
          prepared: final,
          entries: rows,
@@ -74,6 +74,13 @@ defmodule JidoStudio.ModelAttempt do
     if Enum.all?(rows) and length(Enum.uniq_by(rows, & &1.seq)) == length(rows), do: rows
   end
 
+  defp details(:complete, rows) do
+    if Enum.any?(rows, &(&1.change == :unavailable)), do: :partial, else: :complete
+  end
+
+  defp details(:partial, _), do: :partial
+  defp details(_, _), do: :unavailable
+
   defp operations(operations) do
     for %{name: name, changed: changed} <- operations,
         name in ["model-request", "react-context"],
@@ -95,7 +102,9 @@ defmodule JidoStudio.ModelAttempt do
   defp summary(_), do: nil
 
   defp entry(%{seq: seq, state: state, reason: reason, change: change} = entry)
-       when not is_struct(entry) and state in [:included, :excluded] and change in @changes and
+       when not is_struct(entry) and state in [:included, :excluded, :unknown] and
+              change in @changes and
+              (state != :unknown or change == :unavailable) and
               state == :excluded == (change == :excluded) do
     if number = count(seq) do
       %{
