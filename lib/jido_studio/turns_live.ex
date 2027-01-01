@@ -4,40 +4,45 @@ defmodule JidoStudio.TurnsLive do
 
   import JidoStudio.Components
 
-  alias JidoStudio.{AgentReads, Mount}
+  alias JidoStudio.{AgentReads, ModelContext, Mount}
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Turn history", instance_id: nil)}
+    {:ok, assign(socket, page_title: "Turn history", instance_id: nil, selected_turn_id: nil)}
   end
 
   @impl true
   def handle_params(%{"agent_id" => segment} = params, _uri, socket) do
     id = Mount.decode_agent_id(segment)
 
-    socket =
-      if id == socket.assigns.instance_id do
-        socket
-      else
-        socket |> assign(:instance_id, id) |> load_turns()
-      end
+    selected = params["turn"]
+    changed? = id != socket.assigns.instance_id
+    reload? = changed? or selected != socket.assigns.selected_turn_id
 
-    {:noreply, assign(socket, :selected_turn_id, params["turn"])}
+    socket =
+      assign(socket,
+        instance_id: id,
+        selected_turn_id: selected,
+        attempt: params["attempt"],
+        compare: params["compare"]
+      )
+
+    {:noreply, if(reload?, do: load_turns(socket, changed?), else: socket)}
   end
 
   @impl true
   def handle_event("refresh", _params, socket), do: {:noreply, load_turns(socket)}
 
-  defp load_turns(socket) do
-    %{studio_runtime: runtime, instance_id: id} = socket.assigns
+  defp load_turns(socket, reset \\ true) do
+    %{studio_runtime: runtime, instance_id: id, selected_turn_id: selected} = socket.assigns
 
     assign_async(
       socket,
       :turns,
       fn ->
-        with {:ok, turns} <- AgentReads.turns(runtime, id), do: {:ok, %{turns: turns}}
+        with {:ok, turns} <- AgentReads.turns(runtime, id, selected), do: {:ok, %{turns: turns}}
       end,
-      reset: true
+      reset: reset
     )
   end
 
@@ -125,6 +130,22 @@ defmodule JidoStudio.TurnsLive do
             <% end %>
           <% end %>
         </div>
+
+        <%= if selected = Enum.find(turns, &(&1.id == @selected_turn_id)) do %>
+          <ModelContext.inspector
+            :if={Map.has_key?(selected, :context)}
+            context={selected.context}
+            attempt={@attempt}
+            compare={@compare}
+            path={
+              Mount.turns_path(
+                @studio_path,
+                @instance_id,
+                Map.put(@studio_scope, "turn", selected.id)
+              )
+            }
+          />
+        <% end %>
       </.async_result>
     </div>
     """

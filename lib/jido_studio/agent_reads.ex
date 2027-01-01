@@ -38,10 +38,11 @@ defmodule JidoStudio.AgentReads do
     end
   end
 
-  @spec turns(JidoStudio.Mount.runtime(), String.t()) :: {:ok, [map()]} | {:error, atom()}
-  def turns(runtime, id) do
+  @spec turns(JidoStudio.Mount.runtime(), String.t(), String.t() | nil) ::
+          {:ok, [map()]} | {:error, atom()}
+  def turns(runtime, id, selected \\ nil) do
     with {:ok, pid} <- find_agent(runtime, id) do
-      read(fn -> TurnHistory.list(pid, @timeout) end)
+      read(fn -> TurnHistory.list(pid, @timeout, selected) end)
     end
   end
 
