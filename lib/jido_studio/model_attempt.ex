@@ -28,38 +28,20 @@ defmodule JidoStudio.ModelAttempt do
 
   @doc "Returns a bounded display record and a server-only key for duplicate detection."
   @spec read(term()) :: {binary(), map()} | nil
-  def read(
-        %{
-          version: 1,
-          model_attempt_id: id,
-          stage: stage,
-          client_invoked: invoked,
-          entries: entries,
-          operations: operations,
-          projected: projected,
-          prepared: prepared
-        } = report
-      )
+  def read(%{version: 1, model_attempt_id: id, entries: entries, operations: operations} = report)
       when not is_struct(report) and is_binary(id) and byte_size(id) in 1..128 and
-             stage in @stages and
-             invoked == (stage == :invoked) and
-             is_list(entries) and length(entries) <= 48 and is_list(operations) and
-             length(operations) <= 2 do
-    with %{messages: _} = initial <- summary(projected),
-         final = summary(prepared),
-         true <-
-           (stage == :projected and prepared == nil) or (stage != :projected and final != nil),
-         call when is_integer(call) and call > 0 <- count(report[:model_call]),
-         attempt when is_integer(attempt) and attempt > 0 <- count(report[:model_attempt]),
+             length(entries) <= 48 and length(operations) <= 2 do
+    with {initial, final} <- summaries(report),
+         call when not is_nil(call) <- positive(report[:model_call]),
+         attempt when not is_nil(attempt) <- positive(report[:model_attempt]),
          size when is_integer(size) and size >= length(entries) <- count(report[:entry_count]),
-         rows = Enum.map(entries, &entry/1),
-         true <- Enum.all?(rows) and length(Enum.uniq_by(rows, & &1.seq)) == length(rows) do
+         rows when is_list(rows) <- decisions(entries) do
       {:binary.copy(id),
        %{
          model_call: call,
          model_attempt: attempt,
          thread_rev: count(report[:thread_rev]),
-         stage: stage,
+         stage: report.stage,
          budget: allowed(report[:budget], @limits),
          details: allowed(report[:details], [:complete, :partial]) || :unavailable,
          projected: initial,
@@ -67,13 +49,7 @@ defmodule JidoStudio.ModelAttempt do
          entries: rows,
          entry_count: size,
          truncated: report[:truncated] == true or length(rows) < size,
-         operations:
-           for(
-             %{name: name, changed: changed} <- operations,
-             name in ["model-request", "react-context"],
-             is_boolean(changed),
-             do: %{name: :binary.copy(name), changed: changed}
-           )
+         operations: operations(operations)
        }}
     else
       _ -> nil
@@ -81,6 +57,32 @@ defmodule JidoStudio.ModelAttempt do
   end
 
   def read(_), do: nil
+
+  defp summaries(%{stage: stage, client_invoked: invoked, projected: from, prepared: to})
+       when stage in @stages and invoked == (stage == :invoked) do
+    case {summary(from), summary(to)} do
+      {%{} = initial, nil} when stage == :projected and is_nil(to) -> {initial, nil}
+      {%{} = initial, %{} = final} when stage != :projected -> {initial, final}
+      _ -> nil
+    end
+  end
+
+  defp summaries(_), do: nil
+
+  defp decisions(entries) do
+    rows = Enum.map(entries, &entry/1)
+    if Enum.all?(rows) and length(Enum.uniq_by(rows, & &1.seq)) == length(rows), do: rows
+  end
+
+  defp operations(operations) do
+    for %{name: name, changed: changed} <- operations,
+        name in ["model-request", "react-context"],
+        is_boolean(changed),
+        do: %{name: :binary.copy(name), changed: changed}
+  end
+
+  defp positive(n) when is_integer(n) and n > 0, do: count(n)
+  defp positive(_), do: nil
 
   defp summary(%{messages: n, bytes_by_role: bytes})
        when is_map(bytes) and not is_struct(bytes) do
@@ -93,7 +95,8 @@ defmodule JidoStudio.ModelAttempt do
   defp summary(_), do: nil
 
   defp entry(%{seq: seq, state: state, reason: reason, change: change} = entry)
-       when not is_struct(entry) and state in [:included, :excluded] and change in @changes do
+       when not is_struct(entry) and state in [:included, :excluded] and change in @changes and
+              state == :excluded == (change == :excluded) do
     if number = count(seq) do
       %{
         seq: number,

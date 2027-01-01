@@ -153,8 +153,7 @@ defmodule JidoStudio.TurnHistory do
     matches =
       for {^worker, turn, slot} <- :queue.to_list(state.turns) do
         if turn.id == selected do
-          context = if slot, do: Map.get(state.reports, slot, :expired), else: :missing
-          Map.put(turn, :context, context)
+          Map.put(turn, :context, context(state.reports, slot))
         else
           turn
         end
@@ -162,4 +161,7 @@ defmodule JidoStudio.TurnHistory do
 
     {:reply, Enum.take(matches, @page_limit), state}
   end
+
+  defp context(_reports, nil), do: :missing
+  defp context(reports, slot), do: Map.get(reports, slot, :expired)
 end
