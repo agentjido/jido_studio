@@ -489,6 +489,85 @@
   background: var(--studio-active);
 }
 
+#studio-shell #studio-model-context {
+  margin-block-start: 1rem;
+  font-size: 0.8125rem;
+}
+
+#studio-shell #studio-model-context :is(h3, h4, p, dl, dd) { margin: 0; }
+#studio-shell #studio-model-context p { color: var(--studio-muted); }
+
+#studio-shell .studio-context-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.875rem 1.25rem;
+}
+
+#studio-shell .studio-context-choice {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.4rem;
+  border: 1px solid var(--studio-control-border);
+}
+
+#studio-shell .studio-context-choice a {
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+}
+
+#studio-shell .studio-context-choice a + a { border-inline-start: 1px solid var(--studio-border); }
+#studio-shell .studio-context-choice a:hover { color: var(--studio-info); }
+
+#studio-shell .studio-context-choice:has([aria-current]) {
+  border-color: var(--studio-info);
+  background: var(--studio-active);
+}
+
+#studio-shell .studio-context-choice [aria-current] { text-decoration: none; }
+#studio-shell .studio-context-attempt { min-inline-size: 0; font-variant-numeric: tabular-nums; }
+#studio-shell .studio-context-attempt .studio-card-header { margin-block-end: 0.25rem; }
+
+#studio-shell #studio-model-context .studio-context-stop { color: var(--studio-warning); }
+
+#studio-shell .studio-context-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+#studio-shell .studio-context-sizes > div {
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  background: var(--studio-active);
+}
+
+#studio-shell .studio-context-sizes dl > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: 0.25rem;
+}
+
+#studio-shell .studio-context-sizes dt { color: var(--studio-muted); }
+#studio-shell .studio-context-operation { display: inline-block; margin-inline-end: 0.875rem; }
+#studio-shell .studio-context-operation code { color: var(--studio-text); }
+#studio-shell .studio-context-attempt .studio-table-scroll { margin-block-start: 0.75rem; }
+
+#studio-shell .studio-context-attempt caption {
+  text-align: start;
+  padding: 0.5rem 0.65rem;
+  color: var(--studio-muted);
+}
+
+#studio-shell .studio-context-attempt .studio-table td:nth-child(2) { white-space: normal; }
+#studio-shell .studio-context-attempt td div { color: var(--studio-muted); font-size: 0.75rem; }
+#studio-shell .studio-context-changed td:nth-child(3) { color: var(--studio-info); font-weight: 600; }
+
 #studio-shell .studio-agent-facts {
   display: grid;
   margin: 0;

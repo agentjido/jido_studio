@@ -1,0 +1,274 @@
+[
+  {
+    "version": 1,
+    "prepared": {
+      "messages": 10,
+      "bytes_by_role": {
+        "system": 403,
+        "user": 613,
+        "tool": 1631,
+        "assistant": 1155
+      }
+    },
+    "details": "complete",
+    "request_id": "01a2d1c8-66d0-75bd-bf09-dc03570c8923",
+    "stage": "invoked",
+    "operations": [
+      {
+        "name": "react-context",
+        "changed": true
+      },
+      {
+        "name": "model-request",
+        "changed": false
+      }
+    ],
+    "run_id": "run_01a2d1c8-6768-792c-a35e-3b499dc610a1",
+    "truncated": false,
+    "entries": [
+      {
+        "reason": "request_not_completed",
+        "state": "excluded",
+        "seq": 0,
+        "role": null,
+        "change": "excluded",
+        "after_bytes": null,
+        "before_bytes": null
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 2,
+        "role": "user",
+        "change": "unchanged",
+        "after_bytes": 303,
+        "before_bytes": 303
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 3,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 282,
+        "before_bytes": 282
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 4,
+        "role": "tool",
+        "change": "shortened",
+        "after_bytes": 315,
+        "before_bytes": 1805
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 5,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 283,
+        "before_bytes": 283
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 6,
+        "role": "tool",
+        "change": "unchanged",
+        "after_bytes": 1006,
+        "before_bytes": 1006
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 7,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 281,
+        "before_bytes": 281
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 8,
+        "role": "tool",
+        "change": "unchanged",
+        "after_bytes": 310,
+        "before_bytes": 310
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 9,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 309,
+        "before_bytes": 309
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 10,
+        "role": "user",
+        "change": "unchanged",
+        "after_bytes": 310,
+        "before_bytes": 310
+      }
+    ],
+    "budget": null,
+    "projected": {
+      "messages": 10,
+      "bytes_by_role": {
+        "system": 403,
+        "user": 613,
+        "tool": 3121,
+        "assistant": 1155
+      }
+    },
+    "entry_count": 10,
+    "client_invoked": true,
+    "request_digest": "197e392b8da27cecd5aebd6a09f251980f9830970a8690ef9fa06e273de29178",
+    "thread_rev": 11,
+    "model_attempt": 1,
+    "model_attempt_id": "01a2d1c8-6795-7a1c-ba87-8e05e43e40a7",
+    "model_call": 1
+  },
+  {
+    "version": 1,
+    "prepared": {
+      "messages": 10,
+      "bytes_by_role": {
+        "system": 403,
+        "user": 613,
+        "tool": 1631,
+        "assistant": 1155
+      }
+    },
+    "details": "complete",
+    "request_id": "01a2d1c8-66d0-75bd-bf09-dc03570c8923",
+    "stage": "prepared",
+    "operations": [
+      {
+        "name": "react-context",
+        "changed": true
+      },
+      {
+        "name": "model-request",
+        "changed": false
+      }
+    ],
+    "run_id": "run_01a2d1c8-6768-792c-a35e-3b499dc610a1",
+    "truncated": false,
+    "entries": [
+      {
+        "reason": "request_not_completed",
+        "state": "excluded",
+        "seq": 0,
+        "role": null,
+        "change": "excluded",
+        "after_bytes": null,
+        "before_bytes": null
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 2,
+        "role": "user",
+        "change": "unchanged",
+        "after_bytes": 303,
+        "before_bytes": 303
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 3,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 282,
+        "before_bytes": 282
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 4,
+        "role": "tool",
+        "change": "shortened",
+        "after_bytes": 315,
+        "before_bytes": 1805
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 5,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 283,
+        "before_bytes": 283
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 6,
+        "role": "tool",
+        "change": "unchanged",
+        "after_bytes": 1006,
+        "before_bytes": 1006
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 7,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 281,
+        "before_bytes": 281
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 8,
+        "role": "tool",
+        "change": "unchanged",
+        "after_bytes": 310,
+        "before_bytes": 310
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 9,
+        "role": "assistant",
+        "change": "unchanged",
+        "after_bytes": 309,
+        "before_bytes": 309
+      },
+      {
+        "reason": "projected",
+        "state": "included",
+        "seq": 10,
+        "role": "user",
+        "change": "unchanged",
+        "after_bytes": 310,
+        "before_bytes": 310
+      }
+    ],
+    "budget": "model_calls",
+    "projected": {
+      "messages": 10,
+      "bytes_by_role": {
+        "system": 403,
+        "user": 613,
+        "tool": 3121,
+        "assistant": 1155
+      }
+    },
+    "entry_count": 10,
+    "client_invoked": false,
+    "request_digest": "2aec3fd04db77af7adf5a0e0c8d4f10b256db68fb16566a58f6c188e7081441f",
+    "thread_rev": 12,
+    "model_attempt": 2,
+    "model_attempt_id": "01a2d1c8-67bf-7bcc-8968-e4db48ec3f3c",
+    "model_call": 2
+  }
+]

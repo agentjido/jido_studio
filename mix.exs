@@ -38,7 +38,9 @@ defmodule JidoStudio.MixProject do
       {:phoenix, "~> 1.7"},
       {:phoenix_live_view, "~> 1.0"},
       {:jido, "~> 3.0.0-beta.3", optional: true},
-      {:zoi, "0.20.1", optional: true, override: true},
+      # Test beta.3 with the current catalog until Jido accepts Zoi 0.20.
+      # A package cannot impose a dependency override on its hosts.
+      {:zoi, "0.20.1", only: [:dev, :test], override: true},
 
       # Dev & Test
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

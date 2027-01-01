@@ -182,6 +182,34 @@ activation. History starts when
 Studio's application starts, so earlier turns and earlier activations don't
 appear.
 
+### Compare model attempts
+
+Open **Turn history** and select a turn. When Jido emits version 1 of
+`[:jido, :ai, :model, :context_explanation]`, the Model context panel
+shows the selected Thread revision, projected and prepared message counts,
+local byte estimates by role, entry decisions and named changes. Select a
+call and then **Compare** on another call. Both must belong to that turn.
+The URL selects positions within that list.
+
+A prepared request can stop at a shared budget. **Client invoked** means
+that Jido called the inference client. It does not confirm provider delivery.
+Replays use a recording. Entry changes can be unknown if the transform
+removed the source information. Byte estimates exclude message metadata
+and differ from token usage and provider wire sizes.
+
+Studio binds model reports to the Turn's start and settlement on the same
+worker. It also matches the Agent, Turn, trace and span IDs. It drops
+ambiguous reports. Only the authorized instance in the mounted runtime and
+partition can supply reports. Studio stores counts and known labels, and
+discards prompts, tool data, state, custom metadata and request IDs.
+Each of the last 64 settled turns on this node can keep its last eight
+attempts. A report contains at most 48 entries. Studio identifies partial
+reports, truncation, expired details and an empty projection separately.
+
+The optional Hex dependency remains `~> 3.0.0-beta.3`. On beta.3 or a
+host without the event, the turn summary is available without a model
+report. A host without Jido can still mount the Studio shell.
+
 You can mount Studio under a Phoenix path scope. Its navigation keeps the
 mount prefix and carries the `runtime` and `node` query values. Those values
 only label the sidebar scope on pages without a connected runtime; they never
